@@ -11,7 +11,7 @@
  * emdash 0.31.0, upstream fixed the same bug directly via a build-time
  * virtual module (`virtual:emdash/env`), so the workaround was dropped from
  * patches/emdash@0.31.1.patch — see PR emdash-cms/emdash#1845. Still fixed
- * upstream as of patches/emdash@1.1.0.patch (re-verified on the 1.1.0 bump).
+ * upstream on the 1.1.0 bump, and on 1.7.0, which dropped the local patch.
  *
  * These tests verify the installed OAuth routes still use the safe env-access
  * pattern and never regress to the broken `locals.runtime?.env` API. If this

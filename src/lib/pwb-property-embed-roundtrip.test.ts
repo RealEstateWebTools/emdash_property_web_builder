@@ -1,15 +1,49 @@
 import { describe, expect, it, vi } from "vitest";
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
+import { createRequire } from "node:module";
 import { resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
-import {
-	pluginBlockAttrsToPortableTextBlock,
-	portableTextPluginBlockToAttrs,
-} from "../../node_modules/emdash/src/components/plugin-block-attrs.ts";
 import { createPlugin } from "../../packages/plugins/pwb-property-embeds/src/index.js";
 
-describe("EmDash plugin block attr roundtrip", () => {
-	it("preserves arbitrary plugin block attrs through PM conversion helpers", () => {
+// Until EmDash 1.7 this site patched the inline editor so plugin blocks kept
+// their `_key` on save. Upstream now does this in the admin package's
+// Portable Text converter, which the inline editor uses. These tests run that
+// converter (resolved from the installed emdash, as the editor resolves it)
+// through the editor's ProseMirror schema, as a save does via
+// `editor.getJSON()`, so a regression upstream shows up here.
+type PortableTextBlock = { _type: string; _key: string; [key: string]: unknown };
+type PortableTextModule = {
+	portableTextToProsemirror: (
+		blocks: PortableTextBlock[],
+		pluginTypes?: ReadonlySet<string>,
+	) => { type: "doc"; content: unknown[] };
+	prosemirrorToPortableText: (doc: { type: string; content?: unknown[] }) => PortableTextBlock[];
+	portableTextSchema: () => {
+		nodeFromJSON: (json: unknown) => { toJSON: () => { type: string; content?: unknown[] } };
+	};
+};
+
+async function loadPortableText(): Promise<PortableTextModule> {
+	const emdashRoot = realpathSync(resolve(process.cwd(), "node_modules/emdash"));
+	const entry = createRequire(`${emdashRoot}/package.json`).resolve(
+		"@emdash-cms/admin/internal/portable-text",
+	);
+	return (await import(pathToFileURL(entry).href)) as PortableTextModule;
+}
+
+// The inline editor passes these as plugin block types (inline-portable-text-schema.ts).
+const INLINE_PLUGIN_BLOCK_TYPES: ReadonlySet<string> = new Set(["iframe", "video"]);
+
+async function saveRoundtrip(blocks: PortableTextBlock[]): Promise<PortableTextBlock[]> {
+	const pt = await loadPortableText();
+	const doc = pt.portableTextToProsemirror(blocks, INLINE_PLUGIN_BLOCK_TYPES);
+	const editorJson = pt.portableTextSchema().nodeFromJSON(doc).toJSON();
+	return pt.prosemirrorToPortableText(editorJson);
+}
+
+describe("EmDash plugin block roundtrip (inline editor save path)", () => {
+	it("keeps a property embed's _key and every attr", async () => {
 		const block = {
 			_type: "propertyEmbed",
 			_key: "embed123",
@@ -19,69 +53,16 @@ describe("EmDash plugin block attr roundtrip", () => {
 			showMeta: true,
 		};
 
-		const attrs = portableTextPluginBlockToAttrs(block);
-
-		expect(attrs).toEqual({
-			blockType: "propertyEmbed",
-			blockKey: "embed123",
-			id: "",
-			identityField: "",
-			data: {
-				slug: "beautiful-villa-marbella",
-				variant: "compact",
-				ctaLabel: "View Property",
-				showMeta: true,
-			},
-		});
-
-		const roundtrip = pluginBlockAttrsToPortableTextBlock(attrs, () => "generated-key");
-
-		expect(roundtrip).toEqual(block);
+		expect(await saveRoundtrip([block])).toEqual([block]);
 	});
 
-	it("falls back to a generated key when blockKey is missing", () => {
-		const roundtrip = pluginBlockAttrsToPortableTextBlock(
-			{
-				blockType: "propertyEmbed",
-				data: {
-					slug: "beautiful-villa-marbella",
-					variant: "inline",
-				},
-			},
-			() => "generated-key",
-		);
+	it("keeps legacy id-based blocks unchanged", async () => {
+		const block = { _type: "propertyEmbed", _key: "legacy123", id: "beautiful-villa-marbella" };
 
-		// Attrs saved before EmDash 1.x carry no identityField; default to `id`.
-		expect(roundtrip).toEqual({
-			_type: "propertyEmbed",
-			_key: "generated-key",
-			slug: "beautiful-villa-marbella",
-			variant: "inline",
-			id: "",
-		});
+		expect(await saveRoundtrip([block])).toEqual([block]);
 	});
 
-	it("preserves legacy id-based blocks for backward compatibility", () => {
-		const block = {
-			_type: "propertyEmbed",
-			_key: "legacy123",
-			id: "beautiful-villa-marbella",
-		};
-
-		const attrs = portableTextPluginBlockToAttrs(block);
-
-		expect(attrs).toEqual({
-			blockType: "propertyEmbed",
-			blockKey: "legacy123",
-			id: "beautiful-villa-marbella",
-			identityField: "id",
-			data: {},
-		});
-
-		expect(pluginBlockAttrsToPortableTextBlock(attrs, () => "generated-key")).toEqual(block);
-	});
-
-	it("writes a url identity back under `url`, not `id`", () => {
+	it("writes a url identity back under `url`, not `id`", async () => {
 		const block = {
 			_type: "embed",
 			_key: "url123",
@@ -89,17 +70,24 @@ describe("EmDash plugin block attr roundtrip", () => {
 			caption: "Tour",
 		};
 
-		const attrs = portableTextPluginBlockToAttrs(block);
+		expect(await saveRoundtrip([block])).toEqual([block]);
+	});
 
-		expect(attrs).toEqual({
-			blockType: "embed",
-			blockKey: "url123",
-			id: "https://example.com/video",
-			identityField: "url",
-			data: { caption: "Tour" },
-		});
+	it("keeps each block's _key when several embeds sit between text", async () => {
+		const blocks = [
+			{ _type: "propertyEmbed", _key: "first", slug: "villa-a", variant: "card" },
+			{
+				_type: "block",
+				_key: "para1",
+				style: "normal",
+				markDefs: [],
+				children: [{ _type: "span", _key: "span1", text: "Between", marks: [] }],
+			},
+			{ _type: "propertyEmbed", _key: "second", slug: "villa-b", variant: "inline" },
+		];
 
-		expect(pluginBlockAttrsToPortableTextBlock(attrs, () => "generated-key")).toEqual(block);
+		const keys = (await saveRoundtrip(blocks)).map((block) => block._key);
+		expect(keys).toEqual(["first", "para1", "second"]);
 	});
 });
 
@@ -165,31 +153,22 @@ describe("PWB property embed plugin config", () => {
 });
 
 describe("EmDash patch workflow", () => {
-	it("wires the local emdash patch through pnpm patchedDependencies", () => {
-		const packageJsonPath = resolve(process.cwd(), "package.json");
-		const packageJson = JSON.parse(readFileSync(packageJsonPath, "utf8"));
+	it("carries no local emdash patch (both fixes are upstream as of 1.7.0)", () => {
+		const packageJson = JSON.parse(readFileSync(resolve(process.cwd(), "package.json"), "utf8")) as {
+			pnpm?: { patchedDependencies?: Record<string, string> };
+		};
 
-		expect(packageJson.pnpm?.patchedDependencies).toEqual({
-			"emdash@1.3.1": "patches/emdash@1.3.1.patch",
-		});
+		expect(packageJson.pnpm?.patchedDependencies).toBeUndefined();
 	});
 
-	it("tracks the editor fix in the patch file", () => {
-		const patchPath = resolve(process.cwd(), "patches/emdash@1.3.1.patch");
-		const patch = readFileSync(patchPath, "utf8");
+	it("installed RecentPosts widget links posts under the page's locale", () => {
+		const widget = readFileSync(
+			resolve(process.cwd(), "node_modules/emdash/src/components/widgets/RecentPosts.astro"),
+			"utf8",
+		);
 
-		expect(patch).toContain("src/components/InlinePortableTextEditor.tsx");
-		expect(patch).toContain("src/components/plugin-block-attrs.ts");
-		expect(patch).toContain("portableTextPluginBlockToAttrs");
-		expect(patch).toContain("pluginBlockAttrsToPortableTextBlock");
-	});
-
-	it("tracks the locale-aware RecentPosts widget fix in the patch file", () => {
-		const patchPath = resolve(process.cwd(), "patches/emdash@1.3.1.patch");
-		const patch = readFileSync(patchPath, "utf8");
-
-		expect(patch).toContain("src/components/widgets/RecentPosts.astro");
-		expect(patch).toContain('locale: currentLocale');
-		expect(patch).toContain('getPostHref(post.id)');
+		expect(widget).toContain("locale: Astro.currentLocale");
+		expect(widget).toContain("localePathPrefix(Astro.currentLocale)");
+		expect(widget).toMatch(/\$\{base\}\$\{localePrefix\}\/posts\/\$\{slug\}/);
 	});
 });

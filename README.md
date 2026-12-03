@@ -144,15 +144,12 @@ This repo now contains several PWB-related plugin efforts:
 
 ## EmDash Patch Workflow
 
-This repository carries a local `pnpm` patch for `emdash@1.3.1` to preserve Portable Text
-plugin block keys during inline-editor roundtrips. Upstream 1.1 already preserves custom
-attributes; the patch also fixes locale-aware recent-post links.
+This repository no longer patches `emdash`. Until 1.7.0 it carried a local `pnpm`
+patch that kept Portable Text plugin block keys through inline-editor saves and
+made recent-post links locale-aware; EmDash 1.7.0 does both upstream.
 
-That patch is tracked here:
-
-- [patches/emdash@1.3.1.patch](patches/emdash@1.3.1.patch)
-
-Background and maintenance notes are documented here:
+Tests in `src/lib/pwb-property-embed-roundtrip.test.ts` check the installed
+EmDash still behaves that way. History and what to do if a fix regresses:
 
 - [docs/emdash-plugin-block-attr-patch.md](docs/emdash-plugin-block-attr-patch.md)
 

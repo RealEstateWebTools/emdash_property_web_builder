@@ -76,12 +76,13 @@ that the admin setting configures public inventory were incorrect.
 
 ### Editor patch: correction to the initial review
 
-The tracked patch is `patches/emdash@1.3.1.patch`. Upstream 1.1 already stores
-custom plugin-block attributes and the identity field. The patch preserves
-`_key` during inline-editor saves and also fixes recent-post locale links.
-Do not claim that upstream 1.1 necessarily loses all rich block attributes.
-Native plugins still need unpatched editor save/reload tests before release;
-the current roundtrip tests exercise patched code in this site.
+Until EmDash 1.7.0 this site carried `patches/emdash@1.3.1.patch`, which kept
+plugin block `_key`s through inline-editor saves and fixed recent-post locale
+links. Upstream 1.1 already stored custom plugin-block attributes and the
+identity field, and 1.7.0 does the rest, so the site now runs unpatched EmDash.
+The roundtrip tests in `src/lib/pwb-property-embed-roundtrip.test.ts` exercise
+the installed upstream converter. A full editor save/reload test on a separate
+host is still worth doing before release.
 
 ### Valuation behavior
 

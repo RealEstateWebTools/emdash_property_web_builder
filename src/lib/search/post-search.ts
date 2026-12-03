@@ -1,4 +1,4 @@
-import type { PortableTextBlock } from "emdash/ui";
+import type { PortableTextBlock } from "emdash";
 import { extractText } from "../../utils/reading-time";
 
 export interface SearchablePost {

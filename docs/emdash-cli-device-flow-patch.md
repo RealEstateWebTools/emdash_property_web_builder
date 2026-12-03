@@ -89,8 +89,9 @@ The historical patch was tracked using pnpm's patched dependency workflow:
 - package wiring: `package.json` (`pnpm.patchedDependencies`)
 - lockfile wiring: `pnpm-lock.yaml`
 
-The active patch wiring is for `emdash@1.3.1` and covers inline-editor block keys
-and locale-aware RecentPosts links. OAuth route fixes are now upstream.
+There is no active patch as of `emdash@1.7.0`: the inline-editor block key and
+RecentPosts locale fixes went upstream (see `emdash-plugin-block-attr-patch.md`),
+and so did the OAuth route fixes.
 
 To regenerate the patch from scratch (e.g. after upgrading emdash):
 
