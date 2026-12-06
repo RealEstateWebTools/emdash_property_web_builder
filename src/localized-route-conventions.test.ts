@@ -104,4 +104,14 @@ describe('localized route conventions', () => {
     expect(localizedFeed).toContain('validateLocale(params.lang)')
     expect(localizedFeed).toContain("selfPath: localePath(locale, '/rss.xml')")
   })
+
+  it('derives default canonical and social image in BaseLayout and hreflang alternates on the homepage', () => {
+    const baseLayout = readSource('src/layouts/BaseLayout.astro')
+    const indexPage = readSource('src/components/pages/IndexPage.astro')
+
+    expect(baseLayout).toContain('const resolvedCanonical = canonical ?? new URL(Astro.url.pathname, Astro.url.origin).href')
+    expect(baseLayout).toContain("const resolvedImage = image ?? new URL('/hero-bg.png', Astro.url.origin).href")
+    expect(indexPage).toContain('ALL_LOCALES.map')
+    expect(indexPage).toContain('alternateLinks={alternateLinks}')
+  })
 })

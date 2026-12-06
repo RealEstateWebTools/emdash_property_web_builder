@@ -10,7 +10,7 @@ import {
 } from '../../lib/homepage-merchandising'
 import BaseLayout from '../../layouts/BaseLayout.astro'
 import PropertyGrid from '../PropertyGrid.astro'
-import { localePath, translateLabel } from '../../lib/locale'
+import { ALL_LOCALES, localePath, translateLabel } from '../../lib/locale'
 import { safeJsonLd } from '../../lib/safe-json-ld'
 import { logPwbUnexpectedError } from '../../lib/pwb/errors'
 
@@ -46,6 +46,10 @@ const hasFeaturedInventory = featuredGroups.length > 0
 
 const siteName = site.company_display_name ?? site.title
 const siteUrl = Astro.url.origin
+const alternateLinks = ALL_LOCALES.map((altLocale) => ({
+  locale: altLocale,
+  href: new URL(localePath(altLocale, '/'), siteUrl).href,
+}))
 
 const organizationJsonLd = {
   '@context': 'https://schema.org',
@@ -57,7 +61,7 @@ const organizationJsonLd = {
 }
 ---
 
-<BaseLayout site={site} title={homepage?.data.title}>
+<BaseLayout site={site} title={homepage?.data.title} alternateLinks={alternateLinks}>
   <script slot="head" type="application/ld+json" set:html={safeJsonLd(organizationJsonLd)} />
 
   <section class="hero">

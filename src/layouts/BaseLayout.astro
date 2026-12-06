@@ -29,14 +29,15 @@ interface Props {
   title?: string
   description?: string
   canonical?: string
+  image?: string
   alternateLinks?: Array<{ locale: string; href: string }>
-  /** Override site name in page titles (e.g. translateBrand(locale, "My Blog") for blog pages). */
+  /** Override site name in page titles. */
   siteTitle?: string
   /** Breadcrumb trail. undefined = no breadcrumbs rendered; [] = empty (opt-out); non-empty = rendered. */
   breadcrumbs?: BreadcrumbItem[]
 }
 
-const { site, title, description, canonical, alternateLinks = [], siteTitle, breadcrumbs } = Astro.props
+const { site, title, description, canonical, image, alternateLinks = [], siteTitle, breadcrumbs } = Astro.props
 const currentLocale = Astro.currentLocale ?? DEFAULT_LOCALE
 
 // Palette resolution: admin panel setting > PUBLIC_PALETTE env var > 'default'
@@ -97,7 +98,16 @@ const themeOverrides = buildThemeStyleOverrides(themeSettings)
 const localizedSiteTitleFromSite = translateBrand(currentLocale, site.company_display_name ?? site.title)
 const siteWithProfile = applySiteProfileToSite(site, siteProfile)
 const localizedSiteTitle = translateBrand(currentLocale, siteWithProfile.company_display_name ?? siteWithProfile.title) || localizedSiteTitleFromSite
-const meta = buildPageMeta(siteWithProfile, { locale: currentLocale, title, description, canonical, siteTitle })
+const resolvedCanonical = canonical ?? new URL(Astro.url.pathname, Astro.url.origin).href
+const resolvedImage = image ?? new URL('/hero-bg.png', Astro.url.origin).href
+const meta = buildPageMeta(siteWithProfile, {
+  locale: currentLocale,
+  title,
+  description,
+  canonical: resolvedCanonical,
+  image: resolvedImage,
+  siteTitle,
+})
 ---
 
 <!doctype html>

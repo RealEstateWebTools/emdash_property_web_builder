@@ -47,4 +47,50 @@ describe('buildPageMeta', () => {
     expect(meta.title).toBe('Propiedades en venta | Buscador de Propiedades')
     expect(meta.og['og:title']).toBe('Propiedades en venta | Buscador de Propiedades')
   })
+
+  it('overrides upstream og:url and og:site_name with the EmDash canonical URL and site brand', () => {
+    const upstreamSite: SiteDetails = {
+      ...site,
+      og: {
+        'og:type': 'website',
+        'og:url': 'https://coral-sun-91.propertywebbuilder.com/en/',
+        'og:site_name': 'Coral Sun 91',
+      },
+      twitter: {
+        'twitter:card': 'summary_large_image',
+        'twitter:title': 'Home',
+        'twitter:description': 'Stale backend description',
+      },
+    }
+
+    const meta = buildPageMeta(upstreamSite, {
+      title: 'Homes chosen with more care',
+      description: 'Curated homes and rentals.',
+      canonical: 'https://emdash.propertywebbuilder.com/',
+      image: 'https://emdash.propertywebbuilder.com/hero-bg.png',
+    })
+
+    expect(meta.og['og:url']).toBe('https://emdash.propertywebbuilder.com/')
+    expect(meta.og['og:site_name']).toBe('Demo Realty')
+    expect(meta.og['og:type']).toBe('website')
+    expect(meta.og['og:image']).toBe('https://emdash.propertywebbuilder.com/hero-bg.png')
+    expect(meta.twitter['twitter:card']).toBe('summary_large_image')
+    expect(meta.twitter['twitter:title']).toBe('Homes chosen with more care | Demo Realty')
+    expect(meta.twitter['twitter:description']).toBe('Curated homes and rentals.')
+    expect(meta.twitter['twitter:image']).toBe('https://emdash.propertywebbuilder.com/hero-bg.png')
+  })
+
+  it('drops leaked upstream og:url when no canonical URL is provided', () => {
+    const upstreamSite: SiteDetails = {
+      ...site,
+      og: {
+        'og:url': 'https://coral-sun-91.propertywebbuilder.com/en/',
+        'og:site_name': 'Coral Sun 91',
+      },
+    }
+
+    const meta = buildPageMeta(upstreamSite, { title: 'About' })
+    expect(meta.og['og:url']).toBeUndefined()
+    expect(meta.og['og:site_name']).toBe('Demo Realty')
+  })
 })
