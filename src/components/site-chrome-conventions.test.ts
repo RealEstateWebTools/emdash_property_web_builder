@@ -133,3 +133,13 @@ describe("favicon assets and layout links", () => {
     expect(baseLayout).toContain('<link rel="icon" href="/favicon.ico" sizes="any" />');
   });
 });
+
+describe("primary navigation showcase routes", () => {
+  test("seed primary menu links to /areas and /valuation", () => {
+    const seed = JSON.parse(readFileSync("seed/seed.json", "utf-8"));
+    const primary = seed.menus?.find((m: { name: string }) => m.name === "primary");
+    const urls = (primary?.items ?? []).map((item: { url: string }) => item.url);
+    expect(urls).toContain("/areas");
+    expect(urls).toContain("/valuation");
+  });
+});

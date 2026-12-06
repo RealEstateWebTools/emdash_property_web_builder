@@ -90,9 +90,13 @@ describe('locale helpers', () => {
     expect(translateLabel('es', 'Address')).toBe('Dirección')
     expect(translateLabel('es', 'Phone')).toBe('Teléfono')
     expect(translateLabel('es', 'Request Valuation')).toBe('Solicitar valoración')
+    expect(translateLabel('es', 'Areas')).toBe('Zonas')
+    expect(translateLabel('es', 'Valuation')).toBe('Valoración')
     expect(translateLabel('fr', 'Properties for Rent')).toBe('Biens à louer')
     expect(translateLabel('fr', 'About')).toBe('À propos')
     expect(translateLabel('fr', 'Phone')).toBe('Téléphone')
+    expect(translateLabel('fr', 'Areas')).toBe('Quartiers')
+    expect(translateLabel('fr', 'Valuation')).toBe('Estimation')
     expect(translateBrand('fr', 'Property Search')).toBe('Recherche Immobilière')
 
     const seed = JSON.parse(readFileSync('seed/seed.json', 'utf-8'))

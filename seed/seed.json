@@ -742,6 +742,8 @@
 				{ "type": "custom", "label": "Home", "url": "/" },
 				{ "type": "custom", "label": "Properties for Sale", "url": "/properties" },
 				{ "type": "custom", "label": "Properties for Rent", "url": "/properties?mode=rental" },
+				{ "type": "custom", "label": "Areas", "url": "/areas" },
+				{ "type": "custom", "label": "Valuation", "url": "/valuation" },
 				{ "type": "custom", "label": "About", "url": "/pages/about" },
 				{ "type": "custom", "label": "Contact", "url": "/pages/contact" }
 			]
