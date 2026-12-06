@@ -44,7 +44,7 @@ test.describe('Native listings (no PWB)', () => {
 
   test('the homepage features native listings and uses the EmDash site name', async ({ page }) => {
     await page.goto('/')
-    await expect(page).toHaveTitle(/Demo Realty/)
+    await expect(page).toHaveTitle(/Harbour & Oak Realty/)
     await expect(page.locator('a[href="/properties/harbour-view-villa"]').first()).toBeVisible()
   })
 

@@ -227,7 +227,7 @@ function buildSettingsBlocks(settings: SiteProfileSettings, siteUrl: string) {
           action_id: 'brand_name',
           label: 'Brand name',
           initial_value: settings.brandName,
-          placeholder: 'Demo Realty',
+          placeholder: 'Harbour & Oak Realty',
         },
         {
           type: 'text_input',
@@ -255,7 +255,7 @@ function buildSettingsBlocks(settings: SiteProfileSettings, siteUrl: string) {
           action_id: 'office_email',
           label: 'Office email',
           initial_value: settings.officeEmail,
-          placeholder: 'hello@demorealty.com',
+          placeholder: 'hello@harbouroakrealty.com',
         },
         {
           type: 'text_input',

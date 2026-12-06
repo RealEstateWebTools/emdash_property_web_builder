@@ -37,11 +37,11 @@ export interface SiteProfileSettings {
 }
 
 export const DEFAULT_SITE_PROFILE_SETTINGS: SiteProfileSettings = {
-  brandName: 'Demo Realty',
+  brandName: 'Harbour & Oak Realty',
   tagline: 'Curated homes, rentals, and local insight',
   officeAddress: '127 Harbour Street, East Brunswick, NJ 08816',
   officePhone: '(732) 555-0148',
-  officeEmail: 'hello@demorealty.com',
+  officeEmail: 'hello@harbouroakrealty.com',
   responsePledge: 'We respond to all enquiries within one working day.',
   propertyCtaType: 'book_viewing',
   propertyCtaLabel: '',

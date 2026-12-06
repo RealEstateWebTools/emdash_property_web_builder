@@ -2,9 +2,9 @@ import type { SiteDetails } from './types'
 
 export const fallbackSite: SiteDetails = {
   id: 0,
-  title: 'Demo Realty',
+  title: 'Harbour & Oak Realty',
   meta_description: null,
-  company_display_name: 'Demo Realty',
+  company_display_name: 'Harbour & Oak Realty',
   logo_url: null,
   default_currency: null,
   default_area_unit: null,

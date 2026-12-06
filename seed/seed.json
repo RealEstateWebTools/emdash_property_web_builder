@@ -8,7 +8,7 @@
 	},
 
 	"settings": {
-		"title": "Demo Realty",
+		"title": "Harbour & Oak Realty",
 		"tagline": "Boutique guidance for homes, rentals, and next moves"
 	},
 
@@ -783,7 +783,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Planning a move, a sale, or a new rental search? Speak to Demo Realty for a sharper shortlist, better presentation, and straightforward local advice."
+									"text": "Planning a move, a sale, or a new rental search? Speak to Harbour & Oak Realty for a sharper shortlist, better presentation, and straightforward local advice."
 								}
 							]
 						}
@@ -806,7 +806,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Demo Realty is a presentation-led local agency helping buyers, renters, sellers, and landlords move with more clarity and less friction."
+									"text": "Harbour & Oak Realty is a presentation-led local agency helping buyers, renters, sellers, and landlords move with more clarity and less friction."
 								}
 							]
 						}
@@ -1023,7 +1023,7 @@
 					"title": "Senior Property Consultant",
 					"speciality": "Residential sales and buyer advisory",
 					"languages": "English, Mandarin",
-					"email": "sarah@demorealty.com",
+					"email": "sarah@harbouroakrealty.com",
 					"phone": "+44 7700 900001",
 					"display_order": 1,
 					"bio": [
@@ -1050,7 +1050,7 @@
 					"title": "Lettings and Rental Specialist",
 					"speciality": "Landlord advisory, rental valuations, tenant sourcing",
 					"languages": "English, French",
-					"email": "marcus@demorealty.com",
+					"email": "marcus@harbouroakrealty.com",
 					"phone": "+44 7700 900002",
 					"display_order": 2,
 					"bio": [
@@ -1128,7 +1128,7 @@
 							"_type": "pwb-local-expertise",
 							"eyebrow": "Local credibility",
 							"heading": "Trusted advice, presented with more care",
-							"body": "Demo Realty combines neighborhood knowledge, cleaner marketing, and a calmer advisory style so buyers, renters, sellers, and landlords know what to expect before they ever enquire.",
+							"body": "Harbour & Oak Realty combines neighborhood knowledge, cleaner marketing, and a calmer advisory style so buyers, renters, sellers, and landlords know what to expect before they ever enquire.",
 							"point1Label": "Coverage",
 							"point1Value": "East Brunswick and surrounding neighborhoods",
 							"point2Label": "Specialism",
@@ -1140,7 +1140,7 @@
 						},
 						{
 							"_type": "pwb-cta",
-							"heading": "Plan your next move with Demo Realty",
+							"heading": "Plan your next move with Harbour & Oak Realty",
 							"body": "Whether you are listing, relocating, or narrowing a search, we can help you move with a clear brief and a sharper shortlist.",
 							"buttonLabel": "Contact Us",
 							"buttonHref": "/pages/contact"
@@ -1154,7 +1154,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Demo Realty pairs local market judgment with calm advice, cleaner presentation, and a more selective approach to buying, renting, and selling."
+									"text": "Harbour & Oak Realty pairs local market judgment with calm advice, cleaner presentation, and a more selective approach to buying, renting, and selling."
 								}
 							]
 						}
@@ -1167,7 +1167,7 @@
 				"locale": "en",
 				"status": "published",
 				"data": {
-					"title": "About Demo Realty",
+					"title": "About Harbour & Oak Realty",
 					"content": [
 						{
 							"_type": "block",
@@ -1175,7 +1175,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Demo Realty is a boutique estate agency built for clients who want stronger advice, sharper presentation, and a more considered property experience from first enquiry to completion."
+									"text": "Harbour & Oak Realty is a boutique estate agency built for clients who want stronger advice, sharper presentation, and a more considered property experience from first enquiry to completion."
 								}
 							]
 						},
@@ -1192,7 +1192,7 @@
 						{
 							"_type": "block",
 							"style": "h2",
-							"children": [{ "_type": "span", "text": "Why clients choose Demo Realty" }]
+							"children": [{ "_type": "span", "text": "Why clients choose Harbour & Oak Realty" }]
 						},
 						{
 							"_type": "block",
@@ -1271,7 +1271,7 @@
 						},
 						{
 							"_type": "pwb-cta",
-							"heading": "Habla con Demo Realty",
+							"heading": "Habla con Harbour & Oak Realty",
 							"body": "Si estas buscando vivienda, valorando vender o preparando una mudanza, podemos ayudarte a definir el siguiente paso con mas claridad.",
 							"buttonLabel": "Contactar",
 							"buttonHref": "/pages/contact"
@@ -1335,7 +1335,7 @@
 						},
 						{
 							"_type": "pwb-cta",
-							"heading": "Parlez avec Demo Realty",
+							"heading": "Parlez avec Harbour & Oak Realty",
 							"body": "Que vous prepariez une mise en vente, une relocation ou une recherche de bien, nous pouvons clarifier la prochaine etape.",
 							"buttonLabel": "Nous contacter",
 							"buttonHref": "/pages/contact"
