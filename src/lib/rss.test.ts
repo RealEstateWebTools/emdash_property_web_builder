@@ -1,25 +1,33 @@
 import { describe, expect, it } from 'vitest'
 
 import { buildRssXml, getRssFeedMeta } from './rss'
+import { DEFAULT_SITE_PROFILE_SETTINGS } from './site-profile'
 
 describe('rss helpers', () => {
-  it('returns localized feed metadata', () => {
+  it('returns localized real-estate feed metadata using the configured site brand', () => {
     expect(getRssFeedMeta('en')).toEqual({
-      title: 'My Blog',
-      description: 'A blog about software, design, and the occasional stray thought.',
+      title: DEFAULT_SITE_PROFILE_SETTINGS.brandName,
+      description: 'Local property market insights, buying and selling guides, and neighbourhood advice.',
       language: 'en-us',
     })
 
-    expect(getRssFeedMeta('es')).toEqual({
-      title: 'Mi Blog',
-      description: 'Un blog sobre software, diseno y alguna que otra idea suelta.',
+    expect(getRssFeedMeta('es', 'Harbour & Oak Realty')).toEqual({
+      title: 'Harbour & Oak Realty',
+      description: 'Análisis del mercado inmobiliario, guías de compra y venta y consejos locales.',
       language: 'es-es',
+    })
+
+    expect(getRssFeedMeta('fr', 'Harbour & Oak Realty')).toEqual({
+      title: 'Harbour & Oak Realty',
+      description: 'Analyses du marché immobilier, guides d’achat et de vente et conseils locaux.',
+      language: 'fr-fr',
     })
   })
 
   it('builds locale-aware feed and post urls', () => {
     const xml = buildRssXml({
       locale: 'fr',
+      siteTitle: 'Harbour & Oak Realty',
       siteUrl: 'https://example.com',
       selfPath: '/fr/rss.xml',
       posts: [
@@ -34,7 +42,9 @@ describe('rss helpers', () => {
       ],
     })
 
-    expect(xml).toContain('<title>Mon Blog</title>')
+    expect(xml).toContain('<title>Harbour &amp; Oak Realty</title>')
+    expect(xml).not.toContain('My Blog')
+    expect(xml).not.toContain('Mon Blog')
     expect(xml).toContain('<link>https://example.com/fr/</link>')
     expect(xml).toContain('href="https://example.com/fr/rss.xml"')
     expect(xml).toContain('<link>https://example.com/fr/posts/mon-article</link>')

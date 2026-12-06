@@ -80,7 +80,7 @@ describe('localized route conventions', () => {
     expect(baseLayout).toContain('translateBrand(currentLocale, site.company_display_name ?? site.title)')
     expect(siteHeader).toContain('const localizedBrand = translateBrand(currentLocale, site.company_display_name ?? site.title)')
     expect(siteFooter).toContain('const localizedSiteTitle = translateBrand(currentLocale, siteTitle)')
-    expect(readSource('src/components/pages/PostPage.astro')).toContain('siteTitle: translateBrand(locale, "My Blog")')
+    expect(readSource('src/components/pages/PostPage.astro')).not.toContain('My Blog')
   })
 
   it('renders visible translation links for translated content pages and mirrors alternates in the page shell', () => {

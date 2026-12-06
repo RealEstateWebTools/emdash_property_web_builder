@@ -54,7 +54,7 @@ test.describe('Blog listing → post flow', () => {
     expect(text!.trim().length).toBeGreaterThan(0)
   })
 
-  test('post detail page title includes My Blog', async ({ page }) => {
+  test('post detail page title uses the site brand instead of starter blog title', async ({ page }) => {
     await page.goto('/posts')
 
     const firstCard = page.locator('a[href*="/posts/"]').first()
@@ -65,9 +65,9 @@ test.describe('Blog listing → post flow', () => {
 
     await firstCard.click()
 
-    // Page title should follow "Post Title — My Blog" pattern (from Base.astro convention)
     const title = await page.title()
-    expect(title).toMatch(/My Blog|Mi Blog|Mon Blog/)
+    expect(title).toContain('|')
+    expect(title).not.toMatch(/My Blog|Mi Blog|Mon Blog/)
   })
 
   test('non-existent post slug returns 404', async ({ page }) => {

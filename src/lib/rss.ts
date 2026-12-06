@@ -1,4 +1,5 @@
 import { DEFAULT_LOCALE, entrySlug, localePath, translateBrand, type Locale } from './locale'
+import { DEFAULT_SITE_PROFILE_SETTINGS } from './site-profile'
 
 interface RssPostEntry {
   id: string
@@ -20,12 +21,13 @@ interface BuildRssXmlInput {
   siteUrl: string
   selfPath: string
   posts: RssPostEntry[]
+  siteTitle?: string
 }
 
 const FEED_DESCRIPTIONS: Record<Locale, string> = {
-  en: 'A blog about software, design, and the occasional stray thought.',
-  es: 'Un blog sobre software, diseno y alguna que otra idea suelta.',
-  fr: 'Un blog sur le logiciel, le design et quelques pensees au passage.',
+  en: 'Local property market insights, buying and selling guides, and neighbourhood advice.',
+  es: 'Análisis del mercado inmobiliario, guías de compra y venta y consejos locales.',
+  fr: 'Analyses du marché immobilier, guides d’achat et de vente et conseils locaux.',
 }
 
 const FEED_LANGUAGES: Record<Locale, string> = {
@@ -42,16 +44,17 @@ const XML_ESCAPE_PATTERNS = [
   [/'/g, '&apos;'],
 ] as const
 
-export function getRssFeedMeta(locale: Locale): RssFeedMeta {
+export function getRssFeedMeta(locale: Locale, siteTitle?: string): RssFeedMeta {
+  const brand = siteTitle?.trim() || DEFAULT_SITE_PROFILE_SETTINGS.brandName
   return {
-    title: translateBrand(locale, 'My Blog'),
+    title: translateBrand(locale, brand),
     description: FEED_DESCRIPTIONS[locale] ?? FEED_DESCRIPTIONS[DEFAULT_LOCALE],
     language: FEED_LANGUAGES[locale] ?? FEED_LANGUAGES[DEFAULT_LOCALE],
   }
 }
 
-export function buildRssXml({ locale, siteUrl, selfPath, posts }: BuildRssXmlInput): string {
-  const meta = getRssFeedMeta(locale)
+export function buildRssXml({ locale, siteUrl, selfPath, posts, siteTitle }: BuildRssXmlInput): string {
+  const meta = getRssFeedMeta(locale, siteTitle)
   const homepageUrl = new URL(localePath(locale, '/'), siteUrl).href
   const feedUrl = new URL(selfPath, siteUrl).href
 

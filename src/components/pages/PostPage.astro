@@ -15,7 +15,7 @@ import BaseLayout from "../../layouts/BaseLayout.astro";
 import PostCard from "../PostCard.astro";
 import TranslationLinks from "../TranslationLinks.astro";
 import { getReadingTime } from "../../utils/reading-time";
-import { entrySlug, localePath, translateBrand, translateLabel } from "../../lib/locale";
+import { entrySlug, localePath, translateLabel } from "../../lib/locale";
 
 interface Props {
 	locale: string;
@@ -96,7 +96,6 @@ const keyTakeaways = Array.isArray(postDataWithKeyTakeaways?.key_takeaways)
 
 const postLayoutProps = post ? {
 	site,
-	siteTitle: translateBrand(locale, "My Blog"),
 	title: post.data.title,
 	description: post.data.excerpt ?? undefined,
 	canonical: canonicalHref ?? undefined,

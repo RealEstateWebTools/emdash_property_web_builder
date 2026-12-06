@@ -2,9 +2,11 @@ import type { APIRoute } from "astro";
 import { getEmDashCollection } from "emdash";
 import { buildRssXml } from "../lib/rss";
 import { DEFAULT_LOCALE } from "../lib/locale";
+import { readSiteProfileSettingsFromDb } from "../lib/site-profile";
 
-export const GET: APIRoute = async ({ site, url }) => {
+export const GET: APIRoute = async ({ locals, site, url }) => {
 	const siteUrl = site?.toString() || url.origin;
+	const siteProfile = await readSiteProfileSettingsFromDb(locals.emdash?.db);
 
 	const { entries: posts } = await getEmDashCollection("posts", {
 		locale: DEFAULT_LOCALE,
@@ -17,6 +19,7 @@ export const GET: APIRoute = async ({ site, url }) => {
 		siteUrl,
 		selfPath: '/rss.xml',
 		posts,
+		siteTitle: siteProfile.brandName,
 	})
 
 	return new Response(rss, {
