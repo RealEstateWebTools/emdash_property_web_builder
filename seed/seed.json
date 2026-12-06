@@ -1235,7 +1235,7 @@
 				"translationOf": "homepage",
 				"status": "published",
 				"data": {
-					"title": "Encuentra la propiedad de tus suenos",
+					"title": "Encuentra la propiedad de tus sueños",
 					"featured_section_heading": "Propiedades destacadas",
 					"featured_collection_mode": "split_featured",
 					"featured_item_limit": 3,
@@ -1243,36 +1243,36 @@
 					"pre_featured_content": [
 						{
 							"_type": "pwb-features",
-							"heading": "Una forma mas cuidada de comprar, alquilar y vender",
+							"heading": "Una forma más cuidada de comprar, alquilar y vender",
 							"feature1Icon": "01",
-							"feature1Title": "Busqueda mas selectiva",
-							"feature1Description": "Convertimos un mercado ruidoso en una seleccion corta y util, alineada con ubicacion, presupuesto y tiempos reales.",
+							"feature1Title": "Búsqueda más selectiva",
+							"feature1Description": "Convertimos un mercado ruidoso en una selección corta y útil, alineada con ubicación, presupuesto y tiempos reales.",
 							"feature2Icon": "02",
 							"feature2Title": "Alquileres con mejor criterio",
-							"feature2Description": "Ayudamos a los inquilinos a moverse rapido sin aceptar mala presentacion, poca claridad o seguimiento debil.",
+							"feature2Description": "Ayudamos a los inquilinos a moverse rápido sin aceptar mala presentación, poca claridad o seguimiento débil.",
 							"feature3Icon": "03",
-							"feature3Title": "Posicionamiento con mas impacto",
-							"feature3Description": "Presentamos cada inmueble con mas cuidado para generar mejor atencion desde el primer dia."
+							"feature3Title": "Posicionamiento con más impacto",
+							"feature3Description": "Presentamos cada inmueble con más cuidado para generar mejor atención desde el primer día."
 						}
 					],
 					"post_featured_content": [
 						{
 							"_type": "pwb-stats",
 							"heading": "Indicadores clave",
-							"intro": "Senales de confianza para que la portada se sienta mas solida antes de cualquier personalizacion.",
+							"intro": "Señales de confianza para que la portada se sienta más sólida antes de cualquier personalización.",
 							"item1Value": "500+",
 							"item1Label": "Viviendas comercializadas",
 							"item2Value": "98%",
-							"item2Label": "Satisfaccion del cliente",
+							"item2Label": "Satisfacción del cliente",
 							"item3Value": "15",
-							"item3Label": "Anos de experiencia local",
+							"item3Label": "Años de experiencia local",
 							"item4Value": "24h",
 							"item4Label": "Tiempo medio de respuesta"
 						},
 						{
 							"_type": "pwb-cta",
 							"heading": "Habla con Harbour & Oak Realty",
-							"body": "Si estas buscando vivienda, valorando vender o preparando una mudanza, podemos ayudarte a definir el siguiente paso con mas claridad.",
+							"body": "Si estás buscando vivienda, valorando vender o preparando una mudanza, podemos ayudarte a definir el siguiente paso con más claridad.",
 							"buttonLabel": "Contactar",
 							"buttonHref": "/pages/contact"
 						}
@@ -1285,7 +1285,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Explora nuestra seleccion exclusiva de propiedades en venta y alquiler. Conocimiento local experto y un servicio excepcional."
+									"text": "Explora nuestra selección exclusiva de propiedades en venta y alquiler. Conocimiento local experto y un servicio excepcional."
 								}
 							]
 						}
@@ -1299,7 +1299,7 @@
 				"translationOf": "homepage",
 				"status": "published",
 				"data": {
-					"title": "Trouvez la propriete ideale",
+					"title": "Trouvez la propriété idéale",
 					"featured_section_heading": "Biens en vedette",
 					"featured_collection_mode": "split_featured",
 					"featured_item_limit": 3,
@@ -1307,36 +1307,36 @@
 					"pre_featured_content": [
 						{
 							"_type": "pwb-features",
-							"heading": "Une approche plus soignee pour acheter, louer et vendre",
+							"heading": "Une approche plus soignée pour acheter, louer et vendre",
 							"feature1Icon": "01",
-							"feature1Title": "Recherche plus ciblee",
-							"feature1Description": "Nous transformons un marche bruyant en une selection courte et pertinente selon le secteur, le budget et le calendrier.",
+							"feature1Title": "Recherche plus ciblée",
+							"feature1Description": "Nous transformons un marché bruyant en une sélection courte et pertinente selon le secteur, le budget et le calendrier.",
 							"feature2Icon": "02",
-							"feature2Title": "Location mieux accompagnee",
-							"feature2Description": "Nous aidons les locataires a avancer vite sans accepter une presentation faible ou une communication mediocre.",
+							"feature2Title": "Location mieux accompagnée",
+							"feature2Description": "Nous aidons les locataires à avancer vite sans accepter une présentation faible ou une communication médiocre.",
 							"feature3Icon": "03",
 							"feature3Title": "Mise en valeur plus convaincante",
-							"feature3Description": "Chaque bien est positionne avec plus de soin pour attirer une meilleure attention des le lancement."
+							"feature3Description": "Chaque bien est positionné avec plus de soin pour attirer une meilleure attention dès le lancement."
 						}
 					],
 					"post_featured_content": [
 						{
 							"_type": "pwb-stats",
 							"heading": "Indicateurs de confiance",
-							"intro": "Des reperes simples pour donner plus de credibilite a la page d accueil des la premiere mise en ligne.",
+							"intro": "Des repères simples pour donner plus de crédibilité à la page d’accueil dès la première mise en ligne.",
 							"item1Value": "500+",
-							"item1Label": "Biens commercialises",
+							"item1Label": "Biens commercialisés",
 							"item2Value": "98%",
 							"item2Label": "Satisfaction client",
 							"item3Value": "15",
-							"item3Label": "Ans d experience locale",
+							"item3Label": "Ans d’expérience locale",
 							"item4Value": "24h",
-							"item4Label": "Delai moyen de reponse"
+							"item4Label": "Délai moyen de réponse"
 						},
 						{
 							"_type": "pwb-cta",
 							"heading": "Parlez avec Harbour & Oak Realty",
-							"body": "Que vous prepariez une mise en vente, une relocation ou une recherche de bien, nous pouvons clarifier la prochaine etape.",
+							"body": "Que vous prépariez une mise en vente, une relocation ou une recherche de bien, nous pouvons clarifier la prochaine étape.",
 							"buttonLabel": "Nous contacter",
 							"buttonHref": "/pages/contact"
 						}
@@ -1349,7 +1349,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Parcourez notre selection exclusive de biens a vendre et a louer. Une expertise locale solide et un service attentif."
+									"text": "Parcourez notre sélection exclusive de biens à vendre et à louer. Une expertise locale solide et un service attentif."
 								}
 							]
 						}
@@ -1371,14 +1371,14 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Somos una agencia inmobiliaria independiente con profundas raices en la comunidad local. Nuestro equipo ayuda a compradores, vendedores y arrendadores a avanzar con seguridad."
+									"text": "Somos una agencia inmobiliaria independiente con profundas raíces en la comunidad local. Nuestro equipo ayuda a compradores, vendedores y arrendadores a avanzar con seguridad."
 								}
 							]
 						},
 						{
 							"_type": "block",
 							"style": "h2",
-							"children": [{ "_type": "span", "text": "Por que elegirnos" }]
+							"children": [{ "_type": "span", "text": "¿Por qué elegirnos?" }]
 						},
 						{
 							"_type": "block",
@@ -1400,7 +1400,7 @@
 				"translationOf": "about",
 				"status": "published",
 				"data": {
-					"title": "A propos",
+					"title": "À propos",
 					"content": [
 						{
 							"_type": "block",
@@ -1408,7 +1408,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Nous sommes une agence immobiliere independante solidement implantee localement. Notre equipe accompagne acheteurs, vendeurs et bailleurs avec clarte et rigueur."
+									"text": "Nous sommes une agence immobilière indépendante solidement implantée localement. Notre équipe accompagne acheteurs, vendeurs et bailleurs avec clarté et rigueur."
 								}
 							]
 						},
@@ -1423,7 +1423,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Nous associons expertise du marche local, conseil franc et execution soignee pour obtenir le meilleur resultat possible."
+									"text": "Nous associons expertise du marché local, conseil franc et exécution soignée pour obtenir le meilleur résultat possible."
 								}
 							]
 						}
@@ -1437,7 +1437,7 @@
 				"translationOf": "contact",
 				"status": "published",
 				"data": {
-					"title": "Contactanos",
+					"title": "Contáctanos",
 					"content": [
 						{
 							"_type": "block",
@@ -1467,7 +1467,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Contactez notre equipe. Nous serons ravis de vous accompagner dans votre projet immobilier."
+									"text": "Contactez notre équipe. Nous serons ravis de vous accompagner dans votre projet immobilier."
 								}
 							]
 						}
@@ -1939,8 +1939,8 @@
 				"translationOf": "post-1",
 				"status": "published",
 				"data": {
-					"title": "Guia para comprar tu primera vivienda",
-					"excerpt": "Comprar tu primera vivienda puede parecer abrumador. Esta guia resume los pasos clave para avanzar con confianza.",
+					"title": "Guía para comprar tu primera vivienda",
+					"excerpt": "Comprar tu primera vivienda puede parecer abrumador. Esta guía resume los pasos clave para avanzar con confianza.",
 					"featured_image": {
 						"$media": {
 							"url": "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1200&h=800&fit=crop",
@@ -1955,7 +1955,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Dar el paso hacia tu primera compra es una de las decisiones financieras mas importantes que tomaras. Con una buena preparacion, el proceso resulta mucho mas claro de lo que parece al principio."
+									"text": "Dar el paso hacia tu primera compra es una de las decisiones financieras más importantes que tomarás. Con una buena preparación, el proceso resulta mucho más claro de lo que parece al principio."
 								}
 							]
 						},
@@ -1970,7 +1970,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Antes de visitar propiedades, define tu presupuesto, revisa tu deposito y habla con un asesor hipotecario. Tener una preaprobacion te dara claridad y credibilidad frente a los vendedores."
+									"text": "Antes de visitar propiedades, define tu presupuesto, revisa tu depósito y habla con un asesor hipotecario. Tener una preaprobación te dará claridad y credibilidad frente a los vendedores."
 								}
 							]
 						},
@@ -1985,7 +1985,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "No solo importa la vivienda. Transporte, colegios, comercios y ritmo del barrio influyen en tu dia a dia y en el valor futuro de la inversion. Visita la zona varias veces y habla con agentes que conozcan bien el mercado local."
+									"text": "No solo importa la vivienda. Transporte, colegios, comercios y ritmo del barrio influyen en tu día a día y en el valor futuro de la inversión. Visita la zona varias veces y habla con agentes que conozcan bien el mercado local."
 								}
 							]
 						}
@@ -2005,7 +2005,7 @@
 				"status": "published",
 				"data": {
 					"title": "Guide du premier achat immobilier",
-					"excerpt": "Acheter son premier logement peut sembler complexe. Voici les etapes essentielles pour avancer avec confiance.",
+					"excerpt": "Acheter son premier logement peut sembler complexe. Voici les étapes essentielles pour avancer avec confiance.",
 					"featured_image": {
 						"$media": {
 							"url": "https://images.unsplash.com/photo-1560518883-ce09059eeffa?w=1200&h=800&fit=crop",
@@ -2020,7 +2020,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Le premier achat immobilier est une etape importante. Avec une preparation serieuse, le parcours devient beaucoup plus lisible et plus serein."
+									"text": "Le premier achat immobilier est une étape importante. Avec une préparation sérieuse, le parcours devient beaucoup plus lisible et plus serein."
 								}
 							]
 						},
@@ -2035,14 +2035,14 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Avant les visites, clarifiez votre apport, vos mensualites cibles et votre capacite d'emprunt. Un accord de principe renforce votre dossier et vous aide a cibler les bons biens."
+									"text": "Avant les visites, clarifiez votre apport, vos mensualités cibles et votre capacité d'emprunt. Un accord de principe renforce votre dossier et vous aide à cibler les bons biens."
 								}
 							]
 						},
 						{
 							"_type": "block",
 							"style": "h2",
-							"children": [{ "_type": "span", "text": "Etudiez le quartier" }]
+							"children": [{ "_type": "span", "text": "Étudiez le quartier" }]
 						},
 						{
 							"_type": "block",
@@ -2050,7 +2050,7 @@
 							"children": [
 								{
 									"_type": "span",
-									"text": "Transports, ecoles, commerces et qualite de vie comptent autant que le logement lui-meme. Visitez le secteur a differentes heures et appuyez-vous sur des professionnels qui connaissent reellement le marche local."
+									"text": "Transports, écoles, commerces et qualité de vie comptent autant que le logement lui-même. Visitez le secteur à différentes heures et appuyez-vous sur des professionnels qui connaissent réellement le marché local."
 								}
 							]
 						}

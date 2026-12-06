@@ -67,7 +67,7 @@ describe('localized route conventions', () => {
     const source = readSource('src/lib/locale.ts')
 
     expect(source).toContain("'Property Search': 'Buscador de Propiedades'")
-    expect(source).toContain("'Property Search': 'Recherche Immobiliere'")
+    expect(source).toContain("'Property Search': 'Recherche Immobilière'")
     expect(source).toContain("'Search': 'Buscar'")
     expect(source).toContain("'Search': 'Recherche'")
   })

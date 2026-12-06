@@ -40,7 +40,7 @@ describe('locale helpers', () => {
   ] as const
 
   it('fills {term} placeholders in translated archive labels', () => {
-    expect(translateTermLabel('es', 'Posts tagged "{term}"', 'Playa')).toBe('Articulos con la etiqueta "Playa"')
+    expect(translateTermLabel('es', 'Posts tagged "{term}"', 'Playa')).toBe('Artículos con la etiqueta "Playa"')
     expect(translateTermLabel('en', '{term} posts', 'Guides')).toBe('Guides posts')
   })
 
@@ -78,9 +78,31 @@ describe('locale helpers', () => {
 
   it('translates shared UI labels when mappings exist', () => {
     expect(translateLabel('es', 'Search')).toBe('Buscar')
-    expect(translateLabel('fr', 'Properties for Sale')).toBe('Biens a vendre')
+    expect(translateLabel('fr', 'Properties for Sale')).toBe('Biens à vendre')
     expect(translateLabel('en', 'Search')).toBe('Search')
     expect(translateLabel('es', 'Unmapped Label')).toBe('Unmapped Label')
+  })
+
+  it('uses proper Spanish and French diacritics across key UI labels and seed entries', () => {
+    expect(translateLabel('es', 'Posts')).toBe('Artículos')
+    expect(translateLabel('es', 'Contact Us')).toBe('Contáctanos')
+    expect(translateLabel('es', 'Bathrooms')).toBe('Baños')
+    expect(translateLabel('es', 'Address')).toBe('Dirección')
+    expect(translateLabel('es', 'Phone')).toBe('Teléfono')
+    expect(translateLabel('es', 'Request Valuation')).toBe('Solicitar valoración')
+    expect(translateLabel('fr', 'Properties for Rent')).toBe('Biens à louer')
+    expect(translateLabel('fr', 'About')).toBe('À propos')
+    expect(translateLabel('fr', 'Phone')).toBe('Téléphone')
+    expect(translateBrand('fr', 'Property Search')).toBe('Recherche Immobilière')
+
+    const seed = JSON.parse(readFileSync('seed/seed.json', 'utf-8'))
+    const pages = seed.content.pages as Array<{ id: string; data: { title: string } }>
+    const posts = seed.content.posts as Array<{ id: string; data: { title: string } }>
+    expect(pages.find((p) => p.id === 'homepage-es')?.data.title).toBe('Encuentra la propiedad de tus sueños')
+    expect(pages.find((p) => p.id === 'homepage-fr')?.data.title).toBe('Trouvez la propriété idéale')
+    expect(pages.find((p) => p.id === 'about-fr')?.data.title).toBe('À propos')
+    expect(pages.find((p) => p.id === 'contact-es')?.data.title).toBe('Contáctanos')
+    expect(posts.find((p) => p.id === 'post-1-es')?.data.title).toBe('Guía para comprar tu primera vivienda')
   })
 
   it('translates site brand labels when mappings exist', () => {
