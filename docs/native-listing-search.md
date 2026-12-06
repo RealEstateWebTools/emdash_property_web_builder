@@ -177,11 +177,13 @@ and large all-match marker payloads remain unmeasured.
   adapter at a dedicated Wrangler build config, with an empty `PWB_API_URL` and
   no adjacent local environment file. The compiled backend selector was checked
   before upload.
-- The existing full SQLite export failed on empty D1 with
+- The existing full SQLite export previously failed on empty D1 with
   `no such table: main.media_folders`: inserts preceded referenced table creation.
-  For this fixture import, all schema statements were placed before data, with
+  For that fixture import, all schema statements were placed before data, with
   foreign-key checks deferred until transaction completion as described in
   [Cloudflare's foreign-key documentation](https://developers.cloudflare.com/d1/sql-api/foreign-keys/).
-  The shared export utility has not been changed and needs a separate fix before
-  relying on it to initialize a fresh production database.
+  `scripts/export-sqlite-for-d1.mjs` and `scripts/lib/d1-sync-utils.mjs` now apply
+  this ordering automatically in `full` mode (emitting `PRAGMA defer_foreign_keys = true;`,
+  all `CREATE TABLE` statements, `INSERT`s, then non-FTS indexes and triggers),
+  verified against both FK-enforced SQLite and local `wrangler d1 execute --local --file`.
 - The sitemap's separate 1,000-listing limit per sale/rental mode remains.

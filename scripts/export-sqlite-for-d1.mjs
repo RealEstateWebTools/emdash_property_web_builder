@@ -1,11 +1,16 @@
 #!/usr/bin/env node
 
-import { access, mkdir, readFile, writeFile } from "node:fs/promises";
+import { access, mkdir, writeFile } from "node:fs/promises";
 import { constants } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { spawn } from "node:child_process";
 import { fileURLToPath } from "node:url";
-import { keepInsertStatementsOnly, sanitizeSqliteDump } from "./lib/d1-sync-utils.mjs";
+import {
+	keepInsertStatementsOnly,
+	orderStatementsForD1FullImport,
+	sanitizeSqliteDump,
+	splitSqlStatements,
+} from "./lib/d1-sync-utils.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const projectRoot = resolve(__dirname, "..");
@@ -63,7 +68,10 @@ export async function exportSqliteForD1({ sourcePath, outputPath, mode = "full" 
 
 	const { stdout } = await runCommand("sqlite3", [sourcePath, ".dump"], { cwd: projectRoot });
 	const { sql: sanitizedSql, removedLineCount } = sanitizeSqliteDump(stdout);
-	const sql = mode === "data-only" ? keepInsertStatementsOnly(sanitizedSql) : sanitizedSql;
+	const sql =
+		mode === "data-only"
+			? keepInsertStatementsOnly(sanitizedSql)
+			: orderStatementsForD1FullImport(sanitizedSql);
 
 	await writeFile(outputPath, sql, "utf8");
 
@@ -71,7 +79,7 @@ export async function exportSqliteForD1({ sourcePath, outputPath, mode = "full" 
 		outputPath,
 		mode,
 		removedLineCount,
-		statementCount: sql.split(";\n").filter((statement) => statement.trim()).length,
+		statementCount: splitSqlStatements(sql).length,
 	};
 }
 

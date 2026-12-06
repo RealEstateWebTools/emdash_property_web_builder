@@ -1,9 +1,10 @@
-import { mkdtempSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import Database from "better-sqlite3";
 import { describe, expect, it } from "vitest";
 
+import { exportSqliteForD1 } from "../../scripts/export-sqlite-for-d1.mjs";
 import {
 	buildAdminAccessResetSql,
 	getAdditiveSchemaSyncPlan,
@@ -15,6 +16,7 @@ import {
 	getResetPlanFromSqliteDatabase,
 	isDuplicateConstraintError,
 	keepInsertStatementsOnly,
+	orderStatementsForD1FullImport,
 	parseWranglerConfig,
 	sanitizeSqliteDump,
 	splitSqlStatements,
@@ -44,6 +46,167 @@ describe("sanitizeSqliteDump", () => {
 		expect(result.sql).not.toContain("writable_schema");
 		expect(result.sql).not.toContain("CREATE TABLE x_data");
 		expect(result.removedLineCount).toBe(7);
+	});
+
+	it("preserves regular indexes and triggers that sqlite3 .dump places inside writable_schema while dropping FTS objects", () => {
+		const input = [
+			"PRAGMA foreign_keys=OFF;",
+			"BEGIN TRANSACTION;",
+			'CREATE TABLE IF NOT EXISTS "options" ("name" text primary key, "revision" text default \'0\' not null);',
+			"INSERT INTO options VALUES('site:title','rev-1');",
+			"PRAGMA writable_schema=ON;",
+			"INSERT INTO sqlite_schema(type,name,tbl_name,rootpage,sql)VALUES('table','_emdash_fts_posts','_emdash_fts_posts',0,'CREATE VIRTUAL TABLE \"_emdash_fts_posts\" USING fts5(\n  id UNINDEXED, title\n)');",
+			"CREATE TABLE IF NOT EXISTS '_emdash_fts_posts_data'(id INTEGER PRIMARY KEY, block BLOB);",
+			"INSERT INTO _emdash_fts_posts_data VALUES(1,X'01');",
+			'CREATE INDEX "idx_options_revision" on "options" ("revision");',
+			'CREATE TRIGGER "emdash_options_revision_insert"',
+			'  AFTER INSERT ON "options"',
+			"  WHEN NEW.revision = '0'",
+			"  BEGIN",
+			'    UPDATE "options" SET revision = \'auto\' WHERE "name" = NEW."name";',
+			"  END;",
+			'CREATE TRIGGER "_emdash_fts_posts_insert"',
+			'  AFTER INSERT ON "ec_posts"',
+			"  BEGIN",
+			'    INSERT INTO "_emdash_fts_posts"(id, title) VALUES (NEW.id, CASE WHEN NEW.title IS NULL THEN \'\' ELSE NEW.title END);',
+			"  END;",
+			"PRAGMA writable_schema=OFF;",
+			"COMMIT;",
+		].join("\n");
+
+		const result = sanitizeSqliteDump(input);
+
+		expect(result.sql).toContain('CREATE INDEX "idx_options_revision"');
+		expect(result.sql).toContain('CREATE TRIGGER "emdash_options_revision_insert"');
+		expect(result.sql).not.toContain("_emdash_fts_posts");
+		expect(result.sql).not.toContain("writable_schema");
+		expect(result.sql).not.toContain("sqlite_schema");
+	});
+});
+
+describe("orderStatementsForD1FullImport", () => {
+	it("places PRAGMA defer_foreign_keys, all CREATE TABLEs, all INSERTs, then indexes and triggers", () => {
+		const input = [
+			'CREATE TABLE "media" ("id" text primary key, "folder_id" text references "media_folders" ("id"));',
+			"INSERT INTO media VALUES('m1','f1');",
+			'CREATE TABLE "media_folders" ("id" text primary key, "name" text);',
+			"INSERT INTO media_folders VALUES('f1','Photos');",
+			'CREATE INDEX "idx_media_folder" ON "media" ("folder_id");',
+			'CREATE TRIGGER "tr_media_after" AFTER INSERT ON "media" BEGIN SELECT 1; END;',
+		].join("\n");
+
+		const ordered = orderStatementsForD1FullImport(input);
+		const statements = splitSqlStatements(ordered);
+
+		expect(statements[0]).toBe("PRAGMA defer_foreign_keys = true;");
+		expect(statements[1]).toContain('CREATE TABLE "media"');
+		expect(statements[2]).toContain('CREATE TABLE "media_folders"');
+		expect(statements[3]).toBe("INSERT INTO media VALUES('m1','f1');");
+		expect(statements[4]).toBe("INSERT INTO media_folders VALUES('f1','Photos');");
+		expect(statements[5]).toContain('CREATE INDEX "idx_media_folder"');
+		expect(statements[6]).toContain('CREATE TRIGGER "tr_media_after"');
+	});
+});
+
+describe("exportSqliteForD1", () => {
+	it("exports a full dump that initializes an empty FK-enforced database even when child tables precede parents", async () => {
+		const tempDir = mkdtempSync(join(tmpdir(), "d1-full-export-"));
+		const sourcePath = join(tempDir, "source.db");
+		const outputPath = join(tempDir, "export.sql");
+		const targetPath = join(tempDir, "target.db");
+		const sourceDb = new Database(sourcePath);
+
+		try {
+			// Reproduce the EmDash schema order: `media` is created before `media_folders`
+			// (which was added in a later migration), and references `media_folders(id)`.
+			sourceDb.exec(`
+				CREATE TABLE "media" (
+					"id" text primary key,
+					"folder_id" text references "media_folders" ("id") on delete set null
+				);
+				CREATE TABLE "options" (
+					"name" text primary key,
+					"revision" text default '0' not null
+				);
+				CREATE TABLE "media_folders" (
+					"id" text primary key,
+					"name" text not null,
+					"parent_id" text references "media_folders" ("id") on delete set null
+				);
+				CREATE TABLE "ec_posts" (
+					"id" text primary key,
+					"title" text
+				);
+				CREATE INDEX "idx_media_folder" ON "media" ("folder_id");
+				CREATE VIRTUAL TABLE "_emdash_fts_posts" USING fts5(id UNINDEXED, title);
+				CREATE TRIGGER "_emdash_fts_posts_insert"
+					AFTER INSERT ON "ec_posts"
+					BEGIN
+						INSERT INTO "_emdash_fts_posts"(id, title)
+						VALUES (NEW.id, CASE WHEN NEW.title IS NULL THEN '' ELSE NEW.title END);
+					END;
+				CREATE TRIGGER "emdash_options_revision_insert"
+					AFTER INSERT ON "options"
+					WHEN NEW.revision = '0'
+					BEGIN
+						UPDATE "options" SET revision = 'auto-rev' WHERE "name" = NEW."name";
+					END;
+			`);
+
+			sourceDb.pragma("foreign_keys = ON");
+			sourceDb.exec(`
+				INSERT INTO "media_folders" VALUES ('root', 'Root', NULL);
+				INSERT INTO "media_folders" VALUES ('child', 'Child', 'root');
+				INSERT INTO "media" VALUES ('m1', 'child');
+				INSERT INTO "ec_posts" VALUES ('p1', 'Hello');
+				INSERT INTO "options" VALUES ('site:title', 'preserved-rev');
+			`);
+			sourceDb.close();
+
+			const result = await exportSqliteForD1({ sourcePath, outputPath, mode: "full" });
+			const exportedSql = readFileSync(outputPath, "utf8");
+
+			expect(result.mode).toBe("full");
+			expect(exportedSql).toMatch(/^PRAGMA defer_foreign_keys = true;\n/);
+			expect(exportedSql.indexOf('CREATE TABLE IF NOT EXISTS "media_folders"')).toBeLessThan(
+				exportedSql.indexOf("INSERT INTO media VALUES"),
+			);
+			expect(exportedSql).toContain('CREATE INDEX "idx_media_folder"');
+			expect(exportedSql).toContain('CREATE TRIGGER "emdash_options_revision_insert"');
+			expect(exportedSql).not.toContain("_emdash_fts_posts");
+
+			// Replay against a fresh empty SQLite DB with FKs enforced inside a
+			// transaction, matching Cloudflare D1's single-file import behavior.
+			const targetDb = new Database(targetPath);
+			try {
+				targetDb.pragma("foreign_keys = ON");
+				targetDb.exec(`BEGIN;\n${exportedSql}\nCOMMIT;`);
+
+				expect(targetDb.pragma("foreign_key_check")).toEqual([]);
+				expect(targetDb.prepare('SELECT id, folder_id FROM "media"').all()).toEqual([
+					{ id: "m1", folder_id: "child" },
+				]);
+				expect(targetDb.prepare('SELECT id, parent_id FROM "media_folders" ORDER BY id').all()).toEqual([
+					{ id: "child", parent_id: "root" },
+					{ id: "root", parent_id: null },
+				]);
+				expect(
+					targetDb.prepare("SELECT name FROM sqlite_master WHERE type = 'index' AND name = 'idx_media_folder'").get(),
+				).toEqual({ name: "idx_media_folder" });
+
+				// Trigger was preserved and fires on subsequent writes.
+				targetDb.exec(`INSERT INTO "options" ("name", "revision") VALUES ('new:key', '0');`);
+				expect(targetDb.prepare('SELECT name, revision FROM "options" ORDER BY name').all()).toEqual([
+					{ name: "new:key", revision: "auto-rev" },
+					{ name: "site:title", revision: "preserved-rev" },
+				]);
+			} finally {
+				targetDb.close();
+			}
+		} finally {
+			if (sourceDb.open) sourceDb.close();
+			rmSync(tempDir, { recursive: true, force: true });
+		}
 	});
 });
 
@@ -130,6 +293,24 @@ describe("splitSqlStatements", () => {
 			'INSERT INTO config VALUES("double;quoted");',
 			"DELETE FROM posts;",
 		]);
+	});
+
+	it("keeps multi-statement CREATE TRIGGER blocks intact, including nested CASE END expressions", () => {
+		const sql = [
+			"-- trigger comment; should not split",
+			'CREATE TRIGGER "tr_test" AFTER UPDATE ON "ec_posts"',
+			"BEGIN",
+			'  DELETE FROM "log" WHERE id = OLD.id;',
+			'  INSERT INTO "log" VALUES (NEW.id, CASE WHEN NEW.title IS NULL THEN \'none\' ELSE NEW.title END);',
+			"END;",
+			"INSERT INTO posts VALUES('after');",
+		].join("\n");
+
+		const statements = splitSqlStatements(sql);
+		expect(statements).toHaveLength(2);
+		expect(statements[0]).toContain('CREATE TRIGGER "tr_test"');
+		expect(statements[0]).toContain("END;");
+		expect(statements[1]).toBe("INSERT INTO posts VALUES('after');");
 	});
 });
 
