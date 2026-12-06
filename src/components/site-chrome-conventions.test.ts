@@ -1,4 +1,4 @@
-import { readFileSync } from "fs";
+import { existsSync, readFileSync, statSync } from "fs";
 import { expect, test, describe } from "vitest";
 
 const header = readFileSync("src/components/SiteHeader.astro", "utf-8");
@@ -115,5 +115,21 @@ describe("contact links", () => {
   test.each(Object.entries(sources))("%s links to /pages/contact, not a bare /contact", (_name, source) => {
     expect(source).not.toMatch(/['"`]\/contact['"`]/);
     expect(source).toContain("/pages/contact");
+  });
+});
+
+describe("favicon assets and layout links", () => {
+  const baseLayout = readFileSync("src/layouts/BaseLayout.astro", "utf-8");
+
+  test("public/favicon.svg and public/favicon.ico exist and are non-empty", () => {
+    expect(existsSync("public/favicon.svg")).toBe(true);
+    expect(statSync("public/favicon.svg").size).toBeGreaterThan(0);
+    expect(existsSync("public/favicon.ico")).toBe(true);
+    expect(statSync("public/favicon.ico").size).toBeGreaterThan(0);
+  });
+
+  test("BaseLayout.astro declares SVG and ICO favicon links", () => {
+    expect(baseLayout).toContain('<link rel="icon" type="image/svg+xml" href="/favicon.svg" />');
+    expect(baseLayout).toContain('<link rel="icon" href="/favicon.ico" sizes="any" />');
   });
 });
