@@ -1,9 +1,10 @@
 # pwb-valuation Plugin
 
 Release status and known limits are recorded in
-[plugin release readiness](./plugin-release-readiness.md). The current admin view
-shows at most 50 requests; the JSON list reads at most 100 and has no cursor.
-A registry backend release requires a separate native frontend companion.
+[plugin release readiness](./plugin-release-readiness.md). The JSON list and
+admin UI both support cursor pagination, status filtering, status updates, and
+request deletion. A registry backend release still requires separating the
+sandboxed backend from the native Astro frontend companion.
 
 A property valuation request feature delivered as an EmDash plugin + Astro integration pair.
 It demonstrates the **route injection** pattern described in [emdash-lms-patterns.md](./emdash-lms-patterns.md).
@@ -13,9 +14,11 @@ It demonstrates the **route injection** pattern described in [emdash-lms-pattern
 | Piece | What it does |
 |---|---|
 | `/valuation` page | Server-rendered form injected by the Astro integration — no file in `src/pages/` needed |
-| `/_emdash/api/plugins/pwb-valuation/submit` | Public API route that stores form submissions |
-| `/_emdash/api/plugins/pwb-valuation/list` | Admin-only JSON list of up to 100 submissions |
-| Admin UI | Block Kit page under EmDash admin showing up to 50 valuation requests |
+| `/_emdash/api/plugins/pwb-valuation/submit` | Public API route that validates, rate-limits, and stores form submissions |
+| `/_emdash/api/plugins/pwb-valuation/list` | Admin-only cursor-paginated JSON list (`limit`, `cursor`, `status`) |
+| `/_emdash/api/plugins/pwb-valuation/status` | Admin-only status update route (`new`, `reviewed`, `contacted`, `completed`, `archived`) |
+| `/_emdash/api/plugins/pwb-valuation/delete` | Admin-only deletion route |
+| Admin UI | Block Kit page under EmDash admin with status filters, cursor pagination, detail view, status updates, and confirmed deletion |
 
 ## Registration
 
@@ -78,22 +81,27 @@ Public — no authentication required. EmDash pre-parses the request body into `
 
 ### Request body (JSON)
 
-| Field | Required | Description |
-|---|---|---|
-| `name` | Yes | Requester's full name |
-| `email` | Yes | Requester's email address |
-| `address` | Yes | Property address to value |
-| `phone` | No | Contact phone number |
-| `notes` | No | Free-text notes |
+| Field | Required | Validation | Description |
+|---|---|---|---|
+| `name` | Yes | Single line, max 120 chars | Requester's full name |
+| `email` | Yes | Valid email syntax, max 254 chars | Requester's email address |
+| `address` | Yes | Single line, max 300 chars | Property address to value |
+| `phone` | No | Single line, max 40 chars | Contact phone number |
+| `property_type` | No | `house`, `apartment`, `villa`, `townhouse`, `commercial`, `land`, `other` | Property type |
+| `bedrooms` | No | `studio`, `1`, `2`, `3`, `4`, `5`, `6+` | Bedroom count |
+| `condition` | No | `excellent`, `good`, `needs_work`, `unknown` | Property condition |
+| `notes` | No | Max 2000 chars | Free-text notes |
 
 All fields are trimmed before validation. Whitespace-only strings are treated as empty.
+Logs record only the generated request `id` (never visitor email or other PII).
 
 ### Responses
 
 | Status | Body | Meaning |
 |---|---|---|
 | 200 | `{ success: true, id: "..." }` | Stored successfully |
-| 422 | `{ error: "..." }` | Missing required field |
+| 422 | `{ error: "..." }` | Missing required field, invalid email/enum, or exceeded length limit |
+| 429 | `{ error: "..." }` | Per-client rate limit exceeded |
 
 ## Storage
 
@@ -112,26 +120,29 @@ and `createdAt`. Stored records have the shape:
 }
 ```
 
-`status` is always `"new"` on creation. Future work could add a status-update route for the
-admin to mark requests as reviewed or completed.
+`status` is always `"new"` on creation and can be transitioned via
+`POST`/`PATCH /_emdash/api/plugins/pwb-valuation/status` or the admin UI to
+`new`, `reviewed`, `contacted`, `completed`, or `archived`. Requests can be
+permanently deleted via `POST`/`DELETE /_emdash/api/plugins/pwb-valuation/delete`
+or the detail view's confirmed Delete action.
 
 ## Tests
 
 Route handlers and UI-block helpers are tested in
-`packages/plugins/pwb-valuation/src/sandbox-entry.test.js` (19 tests).
+`packages/plugins/pwb-valuation/src/sandbox-entry.test.js`.
 
 Run them with:
 
 ```bash
-npx vitest run packages/plugins/pwb-valuation/src/sandbox-entry.test.js
+pnpm run test:run packages/plugins/pwb-valuation/src/sandbox-entry.test.js
 ```
 
 Coverage includes:
-- `buildValuationRows` — field mapping and missing-field fallbacks
-- `buildListBlocks` — empty state, table rendering, stats counts
-- `submit` route — happy path, whitespace trimming, all required-field 422 cases, non-string input
-- `list` route — id spreading, empty result
-- `admin` route — block structure, storage query parameters
+- `buildValuationRows`, `buildListBlocks`, and `buildDetailBlocks` — field mapping, cursor pagination metadata, stats, detail fields, and confirmed delete button
+- `submit` route — happy path, whitespace trimming, PII-free logging, required fields, email format, length limits, control characters, and enum validation
+- `list` route — cursor pagination (`limit`, `cursor`, `status`), `nextCursor`, and 422 validation
+- `status` & `delete` routes — updates, deletions, 404s, 422s, and PII-free logging
+- `admin` route — list pagination, status filtering, detail view, status transitions, deletion, and missing-item handling
 
 ## Package layout
 

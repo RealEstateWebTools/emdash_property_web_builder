@@ -26,9 +26,11 @@ EmDash plugin — property valuation request form with admin review UI.
 
 | Method | Path | Auth | Description |
 |--------|------|------|-------------|
-| POST | `/_emdash/api/plugins/pwb-valuation/submit` | public | Submit a valuation request |
-| GET | `/_emdash/api/plugins/pwb-valuation/list` | admin | Paginated JSON list of requests |
-| POST | `/_emdash/api/plugins/pwb-valuation/admin` | admin | Block Kit admin UI handler |
+| POST | `/_emdash/api/plugins/pwb-valuation/submit` | public | Validate, rate-limit, and store a valuation request |
+| GET | `/_emdash/api/plugins/pwb-valuation/list` | admin | Cursor-paginated JSON list (`limit`, `cursor`, `status`) |
+| POST / PATCH | `/_emdash/api/plugins/pwb-valuation/status` | admin | Update request status (`new`, `reviewed`, `contacted`, `completed`, `archived`) |
+| POST / DELETE | `/_emdash/api/plugins/pwb-valuation/delete` | admin | Permanently delete a request by `id` |
+| POST | `/_emdash/api/plugins/pwb-valuation/admin` | admin | Block Kit admin UI handler (list, pagination, filters, detail, status, delete) |
 
 ## PortableText block
 
@@ -67,12 +69,10 @@ and `title`, and either a `siteDetailsModule` exporting `loadSiteDetails(locale)
 or a `pwbClientModule` exporting `createPwbClient()` whose client supplies
 `getSiteDetails()` (PWB required). No standalone release has been verified.
 
-Known release gaps: input validation currently checks only nonempty name/email/
-address, spam control is a per-client throttle only (5 submissions per 10
-minutes; no honeypot or challenge), the admin table stops at
-50 records, and the JSON list stops at 100 with no cursor. Status updates and
-deletion/retention workflows remain unimplemented. Submission logs include email.
-See the [readiness report](../../../docs/plugin-release-readiness.md).
+Known release gaps: spam control is a per-client throttle only (5 submissions
+per 10 minutes; no honeypot or challenge), and a registry release still requires
+a manifest and separating the sandboxed backend from the native Astro
+integration. See the [readiness report](../../../docs/plugin-release-readiness.md).
 
 ## Seed example
 

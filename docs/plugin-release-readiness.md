@@ -20,7 +20,7 @@ below, rather than the skill's obsolete publishing commands or capability names.
 | Package | Distribution | Remaining work |
 | --- | --- | --- |
 | `pwb-properties` | Sandboxed registry plugin; existing trusted descriptor remains available to this site | Manifest, publisher/profile decisions, CLI build/bundle, runtime tests, clean-host sandbox installation |
-| `pwb-valuation` | Sandboxed backend plus a separately installed native/npm frontend companion | Manifest/tooling, explicit frontend split, input validation, spam controls, cursor pagination, request status and deletion workflows |
+| `pwb-valuation` | Sandboxed backend plus a separately installed native/npm frontend companion | Manifest/tooling, explicit frontend split, additional spam controls (honeypot/challenge beyond per-client rate limiting) |
 | `pwb-page-parts` | Native npm package | License/metadata, package preparation, clean-host renderer and editor verification |
 | `pwb-property-embeds` | Native npm package | Explicit listing-source contract, license/metadata, package preparation, clean-host rendering/editor verification |
 
@@ -86,13 +86,18 @@ host is still worth doing before release.
 
 ### Valuation behavior
 
-The public submission handler trims strings and checks that name, email, and
-address are nonempty. It does not validate email format, field lengths, or
-enumerated values, and contains no plugin-level spam/rate controls. Submission
-logs include email addresses. The list route reads at most 100 records and
-returns `hasMore` without a cursor; the admin table shows at most 50 records.
-Status-change and deletion/retention workflows are not implemented. These are
-release-quality findings, not a claim that an exploit was demonstrated.
+The public submission handler validates required fields (`name`, `email`,
+`address`), email syntax, maximum field lengths (`name` 120, `email` 254,
+`phone` 40, `address` 300, `notes` 2000), control characters, and enumerated
+values (`property_type`, `bedrooms`, `condition`), and applies a per-client rate
+limit (5 submissions per 10 minutes). Submission, status-update, and deletion
+logs record only the request ID (and status on update) without visitor PII. The
+admin `list` route supports cursor pagination (`limit` 1–100, `cursor`,
+`status`) returning `hasMore` and `nextCursor`; the admin Block Kit UI supports
+status filtering, cursor pagination (`next_cursor` / `page_action_id`), detail
+inspection, status transitions (`new`, `reviewed`, `contacted`, `completed`,
+`archived`), and confirmed deletion. Additional anti-spam measures such as a
+honeypot or challenge remain future enhancements for public registry release.
 
 ### Documentation
 
