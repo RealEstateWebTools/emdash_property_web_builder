@@ -175,4 +175,25 @@ describe('buildSearchParams edge cases', () => {
     const params = buildSearchParams(new URLSearchParams())
     expect(params.page).toBe(1)
   })
+
+  it('maps and trims city and region query params and ignores blanks', () => {
+    const params = buildSearchParams(new URLSearchParams({ city: '  Marbella ', region: ' Málaga ' }))
+    expect(params.city).toBe('Marbella')
+    expect(params.region).toBe('Málaga')
+
+    const blank = buildSearchParams(new URLSearchParams({ city: '   ', region: '' }))
+    expect(blank.city).toBeUndefined()
+    expect(blank.region).toBeUndefined()
+  })
+
+  it('round-trips city and region params through buildSearchUrl → buildSearchParams', () => {
+    const original = buildSearchParams(new URLSearchParams({ region: 'Cornwall', city: 'Falmouth', bedrooms: '3' }))
+    const url = buildSearchUrl(original)
+    expect(url).toContain('region=Cornwall')
+    expect(url).toContain('city=Falmouth')
+    const roundTripped = buildSearchParams(new URLSearchParams(url.replace('/properties?', '')))
+    expect(roundTripped.region).toBe('Cornwall')
+    expect(roundTripped.city).toBe('Falmouth')
+    expect(roundTripped.bedrooms_from).toBe('3')
+  })
 })

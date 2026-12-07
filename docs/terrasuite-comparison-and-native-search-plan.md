@@ -170,14 +170,17 @@ Worker and the remaining native-mode release prerequisites remain outstanding.
 
 ### 4. Add richer filters after correctness
 
-Start with town/city and region, then amenities supported by the listing schema.
-Define URL parameters, facet semantics and listing-collection editor controls
-together. Existing location pages use curated listings; they are not automatic
-geographical searches. See [Listing Collections](listing-collections.md).
+Town/city (`city`) and region (`region`) filters are now implemented for native
+search, URL parameters (`?region=...&city=...`), mode-scoped facets (`zones`
+and `localities`), `SearchBar.astro` dropdowns (native mode only; PWB's public
+list endpoint does not support location filters so PWB mode omits them), and
+`listingCollection` editor controls (`region` / `city`). Existing location
+pages still use curated listings; they are not automatic geographical searches.
+See [Listing Collections](listing-collections.md).
 
-Check backend capabilities before offering the same filter in PWB mode. Changes
-needed in the parent Rails repository require separate authorisation under this
-repo's safety rules.
+Amenity filters remain future work once supported by the listing schema. Any
+PWB backend filter additions in the parent Rails repository require separate
+authorisation under this repo's safety rules.
 
 ## Direction
 

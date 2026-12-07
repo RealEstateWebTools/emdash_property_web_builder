@@ -23,6 +23,8 @@ describe("readListingCollectionConfig", () => {
 			limit: 6,
 			saleOrRental: "sale",
 			propertyType: "",
+			region: "",
+			city: "",
 			bedroomsFrom: null,
 			slugs: [],
 			viewAllLabel: "",
@@ -74,6 +76,17 @@ describe("search params and view-all link", () => {
 		const config = readListingCollectionConfig({ source: "newest", saleOrRental: "rental", propertyType: "types.flat", bedroomsFrom: "2" });
 		expect(buildCollectionViewAllHref(config, "es")).toBe("/es/properties?mode=rental&type=types.flat&bedrooms=2");
 		expect(buildCollectionViewAllHref(readListingCollectionConfig({}), "en")).toBe("/properties");
+	});
+
+	it("passes optional city and region filters onto search params and view-all links", () => {
+		const config = readListingCollectionConfig({ source: "newest", region: " Cornwall ", city: " Falmouth ", limit: "6" });
+		expect(buildCollectionSearchParams(config)).toEqual({
+			sale_or_rental: "sale",
+			per_page: 6,
+			region: "Cornwall",
+			city: "Falmouth",
+		});
+		expect(buildCollectionViewAllHref(config, "en")).toBe("/properties?region=Cornwall&city=Falmouth");
 	});
 
 	it("has no view-all link for hand-picked sets", () => {

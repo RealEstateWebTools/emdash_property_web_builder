@@ -26,6 +26,12 @@ function numeric(value: unknown): number | null {
   return Number.isFinite(n) ? n : null
 }
 
+function locationKey(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const trimmed = value.trim()
+  return trimmed ? trimmed.toLocaleLowerCase() : null
+}
+
 function pageNumber(value: number | undefined, fallback: number, max = Number.MAX_SAFE_INTEGER): number {
   return value != null && Number.isSafeInteger(value) ? Math.max(1, Math.min(value, max)) : fallback
 }
@@ -70,6 +76,16 @@ export function createNativeListingSource(
     })
   })()
 
+  const locationPromises: Partial<Record<'city' | 'region', Promise<{ raw: string; key: string }[]>>> = {}
+  const locations = (column: 'city' | 'region') => locationPromises[column] ??= (async () => {
+    const result = await sql<{ value: string | null }>`SELECT DISTINCT ${sql.ref(column)} AS value
+      FROM ec_properties WHERE ${await base()} AND ${sql.ref(column)} IS NOT NULL`.execute(await db())
+    return result.rows.flatMap(({ value }) => {
+      const key = locationKey(value)
+      return key && value != null ? [{ raw: value, key }] : []
+    })
+  })()
+
   async function publishedEntry(slug: string): Promise<Property | null> {
     const selectedLocale = await inventoryLocale()
     const result = await getEmDashEntry<'properties', Record<string, unknown>>('properties', slug, { locale: selectedLocale })
@@ -91,6 +107,13 @@ export function createNativeListingSource(
     if (type) {
       const variants = (await types()).filter((t) => t.key === type).map((t) => t.raw)
       parts.push(variants.length ? sql`property_type IN (${sql.join(variants)})` : sql`0 = 1`)
+    }
+    for (const [column, value] of [['city', params.city], ['region', params.region]] as const) {
+      const target = locationKey(value)
+      if (target) {
+        const variants = (await locations(column)).filter((entry) => entry.key === target).map((entry) => entry.raw)
+        parts.push(variants.length ? sql`${sql.ref(column)} IN (${sql.join(variants)})` : sql`0 = 1`)
+      }
     }
     for (const [column, value] of [['bedrooms', params.bedrooms_from], ['bathrooms', params.bathrooms_from]] as const) {
       const minimum = numeric(value)

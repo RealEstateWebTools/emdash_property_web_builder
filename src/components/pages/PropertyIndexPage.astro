@@ -23,6 +23,7 @@ let site = fallbackSite
 let config: SearchConfig | null = null
 let results: SearchResults = { data: [], map_markers: [], meta: { total: 0, page: 1, per_page: 12, total_pages: 0 } }
 let facets: SearchFacets | null = null
+let sourceKind: 'native' | 'pwb' = 'native'
 
 const searchParams = buildSearchParams(Astro.url.searchParams)
 const mode = (Astro.url.searchParams.get('mode') ?? 'sale') as 'sale' | 'rental'
@@ -30,6 +31,7 @@ const mode = (Astro.url.searchParams.get('mode') ?? 'sale') as 'sale' | 'rental'
 site = await loadSiteDetails(locale, `property search locale=${locale}`)
 try {
   const source = getListingSource(locale, (hint) => Astro.cache?.set(hint))
+  sourceKind = source.kind
   ;[config, results, facets] = await Promise.all([
     source.getSearchConfig(),
     source.searchProperties(searchParams),
@@ -88,6 +90,7 @@ function buildPageHref(page: number): string {
       facets={facets}
       currentParams={searchParams}
       mode={mode}
+      supportsLocationFilters={sourceKind === 'native'}
     />
 
     <div class="search-page__content" id="search-content" data-view="grid">

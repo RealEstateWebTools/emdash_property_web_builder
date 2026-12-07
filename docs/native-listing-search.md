@@ -13,9 +13,16 @@ connection, including request-scoped database overrides. Queries target the
 Filters, stable sorting, counts and numbered pagination run in SQL over all
 published, non-trashed entries in the selected locale. The previous 1,000-entry
 collection load has been removed. Sale/rental defaults, featured selection,
-price bounds, bedroom/bathroom minima and free-text property-type normalisation
-remain supported. Missing prices sort last in either direction; ties use slug
-and database ID for deterministic pagination.
+price bounds, bedroom/bathroom minima, free-text property-type normalisation,
+and trimmed case-insensitive `city` (town/city) and `region` filters are
+supported. Missing prices sort last in either direction; ties use slug and
+database ID for deterministic pagination. `SearchBar.astro` exposes `region`
+and `city` dropdowns (populated from mode-scoped `zones` and `localities`
+facets) in native mode only; PWB mode omits those controls and strips
+`city`/`region` before calling the PWB API because PWB's public list endpoint
+does not support location filtering. The `listingCollection` block in
+`pwb-property-embeds` also accepts optional `region` and `city` filters for
+native collections and preserves them in its "view all" search link.
 
 Only the current result page is hydrated through `getEmDashEntry()`, retaining
 EmDash's image and Portable Text conversion. Detail pages query their slug

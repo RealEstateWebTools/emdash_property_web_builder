@@ -95,6 +95,18 @@ const PORTABLE_TEXT_BLOCKS = [
 				optionsRoute: "properties/types",
 			},
 			{
+				type: "text_input",
+				action_id: "region",
+				label: "Region (native listings, featured/newest only)",
+				placeholder: "e.g. Cornwall or Málaga",
+			},
+			{
+				type: "text_input",
+				action_id: "city",
+				label: "Town / City (native listings, featured/newest only)",
+				placeholder: "e.g. Falmouth or Marbella",
+			},
+			{
 				type: "select",
 				action_id: "bedroomsFrom",
 				label: "Minimum bedrooms (featured/newest only)",

@@ -90,9 +90,12 @@ describe('searchListings', () => {
     expect(searchListings(all, { sale_or_rental: 'rental' }).data.map((p) => p.slug)).toEqual(['rental'])
   })
 
-  it('applies featured, type, bedroom and price filters', () => {
+  it('applies featured, type, city, region, bedroom and price filters', () => {
     expect(searchListings(all, { featured: 'true' }).data.map((p) => p.slug)).toEqual(['villa'])
     expect(searchListings(all, { property_type: 'types.flat' }).data.map((p) => p.slug)).toEqual(['flat'])
+    expect(searchListings(all, { city: 'marbella' }).data.map((p) => p.slug)).toEqual(['villa'])
+    expect(searchListings(all, { region: 'MALAGA' }).data.map((p) => p.slug)).toEqual(['villa'])
+    expect(searchListings(all, { region: 'Malaga', city: 'Ronda' }).data).toEqual([])
     expect(searchListings(all, { bedrooms_from: '3' }).data.map((p) => p.slug)).toEqual(['villa'])
     expect(searchListings(all, { for_sale_price_from: '250000' }).data.map((p) => p.slug)).toEqual(['villa'])
     expect(searchListings(all, { for_sale_price_till: '250000' }).data.map((p) => p.slug)).toEqual(['flat'])

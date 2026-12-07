@@ -53,17 +53,21 @@ export function readListingCollectionConfig(node) {
 		limit,
 		saleOrRental,
 		propertyType: text(node?.propertyType),
+		region: text(node?.region),
+		city: text(node?.city),
 		bedroomsFrom: Number.isInteger(bedrooms) && bedrooms > 0 && bedrooms <= 10 ? bedrooms : null,
 		slugs: source === "handpicked" ? parseHandpickedSlugs(node?.slugs) : [],
 		viewAllLabel: text(node?.viewAllLabel),
 	};
 }
 
-/** PWB search params for featured/newest sources. */
+/** Listing search params for featured/newest sources (city/region apply in native mode). */
 export function buildCollectionSearchParams(config) {
 	const params = { sale_or_rental: config.saleOrRental, per_page: config.limit };
 	if (config.source === "featured") params.featured = "true";
 	if (config.propertyType) params.property_type = config.propertyType;
+	if (config.region) params.region = config.region;
+	if (config.city) params.city = config.city;
 	if (config.bedroomsFrom) params.bedrooms_from = String(config.bedroomsFrom);
 	return params;
 }
@@ -74,6 +78,8 @@ export function buildCollectionViewAllHref(config, locale) {
 	const search = new URLSearchParams();
 	if (config.saleOrRental === "rental") search.set("mode", "rental");
 	if (config.propertyType) search.set("type", config.propertyType);
+	if (config.region) search.set("region", config.region);
+	if (config.city) search.set("city", config.city);
 	if (config.bedroomsFrom) search.set("bedrooms", String(config.bedroomsFrom));
 	const query = search.toString();
 	const path = getPropertiesPath(locale);

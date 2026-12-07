@@ -24,4 +24,12 @@ describe('SearchBar selected-state conventions', () => {
   it('shows selected sort option', () => {
     expect(source).toContain('selected={currentParams.sort_by === s.value}')
   })
+
+  it('gates region and city selects behind supportsLocationFilters and preserves selected state', () => {
+    expect(source).toContain('supportsLocationFilters')
+    expect(source).toContain('name="region"')
+    expect(source).toContain('name="city"')
+    expect(source).toContain('currentParams.region?.toLocaleLowerCase() === opt.value.toLocaleLowerCase()')
+    expect(source).toContain('currentParams.city?.toLocaleLowerCase() === opt.value.toLocaleLowerCase()')
+  })
 })

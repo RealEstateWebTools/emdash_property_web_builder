@@ -7,9 +7,10 @@ interface Props {
   facets: SearchFacets | null
   currentParams: SearchParams
   mode: 'sale' | 'rental'
+  supportsLocationFilters?: boolean
 }
 
-const { config, facets, currentParams, mode } = Astro.props
+const { config, facets, currentParams, mode, supportsLocationFilters = false } = Astro.props
 const currentLocale = Astro.currentLocale ?? DEFAULT_LOCALE
 const action = localePath(currentLocale, '/properties')
 const selectedPriceFrom = mode === 'rental'
@@ -19,8 +20,21 @@ const selectedPriceTo = mode === 'rental'
   ? currentParams.for_rent_price_till
   : currentParams.for_sale_price_till
 
+function buildLocationOptions(counts: Record<string, number> | undefined, selected: string | undefined) {
+  const entries = Object.entries(counts ?? {}).map(([value, count]) => ({ value, count }))
+  if (selected && !entries.some((entry) => entry.value.toLocaleLowerCase() === selected.toLocaleLowerCase())) {
+    entries.push({ value: selected, count: 0 })
+  }
+  return entries.sort((a, b) => a.value.localeCompare(b.value))
+}
+
+const regionOptions = supportsLocationFilters ? buildLocationOptions(facets?.zones, currentParams.region) : []
+const cityOptions = supportsLocationFilters ? buildLocationOptions(facets?.localities, currentParams.city) : []
+
 const summaryItems = [
   currentParams.property_type ? translateLabel(currentLocale, 'Property type') : null,
+  supportsLocationFilters && currentParams.region ? `${translateLabel(currentLocale, 'Region')}: ${currentParams.region}` : null,
+  supportsLocationFilters && currentParams.city ? `${translateLabel(currentLocale, 'Town / City')}: ${currentParams.city}` : null,
   currentParams.bedrooms_from ? `${currentParams.bedrooms_from}+ ${translateLabel(currentLocale, 'bed')}` : null,
   selectedPriceFrom ? `${translateLabel(currentLocale, 'Min price')}: ${Number(selectedPriceFrom).toLocaleString()}` : null,
   selectedPriceTo ? `${translateLabel(currentLocale, 'Max price')}: ${Number(selectedPriceTo).toLocaleString()}` : null,
@@ -83,6 +97,40 @@ const summaryItems = [
                   ))}
                 </select>
               </label>
+
+              {regionOptions.length > 0 && (
+                <label class="search-bar__field">
+                  <span>{translateLabel(currentLocale, 'Region')}</span>
+                  <select name="region" aria-label={translateLabel(currentLocale, 'Region')}>
+                    <option value="">{translateLabel(currentLocale, 'All regions')}</option>
+                    {regionOptions.map((opt) => (
+                      <option
+                        value={opt.value}
+                        selected={currentParams.region?.toLocaleLowerCase() === opt.value.toLocaleLowerCase()}
+                      >
+                        {opt.count > 0 ? `${opt.value} (${opt.count})` : opt.value}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+
+              {cityOptions.length > 0 && (
+                <label class="search-bar__field">
+                  <span>{translateLabel(currentLocale, 'Town / City')}</span>
+                  <select name="city" aria-label={translateLabel(currentLocale, 'Town / City')}>
+                    <option value="">{translateLabel(currentLocale, 'All towns & cities')}</option>
+                    {cityOptions.map((opt) => (
+                      <option
+                        value={opt.value}
+                        selected={currentParams.city?.toLocaleLowerCase() === opt.value.toLocaleLowerCase()}
+                      >
+                        {opt.count > 0 ? `${opt.value} (${opt.count})` : opt.value}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
 
               <label class="search-bar__field">
                 <span>{translateLabel(currentLocale, 'Bedrooms')}</span>

@@ -31,6 +31,12 @@ function priceFor(property: PropertySummary, mode: 'sale' | 'rental'): number | 
   return cents != null ? cents / 100 : null
 }
 
+function locationKey(value: unknown): string | null {
+  if (typeof value !== 'string') return null
+  const trimmed = value.trim()
+  return trimmed ? trimmed.toLocaleLowerCase() : null
+}
+
 /** Filter, sort and paginate like the PWB search API. Prices are in currency units. */
 export function searchListings(properties: Property[], params: SearchParams): SearchResults {
   const mode = params.sale_or_rental === 'rental' ? 'rental' : 'sale'
@@ -39,11 +45,15 @@ export function searchListings(properties: Property[], params: SearchParams): Se
   const bedrooms = num(params.bedrooms_from)
   const bathrooms = num(params.bathrooms_from)
   const propertyType = propertyTypeKey(params.property_type)
+  const city = locationKey(params.city)
+  const region = locationKey(params.region)
 
   const matches = properties.filter((p) => {
     if (mode === 'rental' ? !p.for_rent : !p.for_sale) return false
     if (params.featured === 'true' && !p.highlighted) return false
     if (propertyType && p.prop_type_key !== propertyType) return false
+    if (city && locationKey(p.city) !== city) return false
+    if (region && locationKey(p.region) !== region) return false
     if (bedrooms != null && (p.count_bedrooms ?? 0) < bedrooms) return false
     if (bathrooms != null && (p.count_bathrooms ?? 0) < bathrooms) return false
     const price = priceFor(p, mode)

@@ -87,6 +87,8 @@ export interface SearchParams {
   bedrooms_from?: string
   bathrooms_from?: string
   property_type?: string
+  city?: string
+  region?: string
   page?: number
   per_page?: number
   sort_by?: string

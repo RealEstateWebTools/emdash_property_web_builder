@@ -104,11 +104,11 @@ it('resolves an independent detail slug with no full collection scan', async () 
 
 describe('search parity', () => {
   beforeEach(() => {
-    insert('villa', { price_sale: 450000, bedrooms: 4, bathrooms: 3, highlighted: 1, property_type: 'Villa', city: 'Marbella', region: 'Malaga', currency: 'EUR', latitude: 36, longitude: -4 })
-    insert('flat', { price_sale: 200000, bedrooms: 2, property_type: 'types.flat', currency: 'EUR' })
-    insert('country-a', { price_sale: 200000, property_type: 'Country House' })
-    insert('country-b', { price_sale: 200000, property_type: 'types.country_house' })
-    insert('rental', { for_rent: 1, price_rent_monthly: 1200, property_type: 'Flat' })
+    insert('villa', { price_sale: 450000, bedrooms: 4, bathrooms: 3, highlighted: 1, property_type: 'Villa', city: 'Marbella', region: 'Málaga', currency: 'EUR', latitude: 36, longitude: -4 })
+    insert('flat', { price_sale: 200000, bedrooms: 2, property_type: 'types.flat', city: '  Marbella ', region: 'Málaga', currency: 'EUR' })
+    insert('country-a', { price_sale: 200000, property_type: 'Country House', city: 'Ronda', region: 'Málaga' })
+    insert('country-b', { price_sale: 200000, property_type: 'types.country_house', city: 'Sevilla', region: 'Andalucía' })
+    insert('rental', { for_rent: 1, price_rent_monthly: 1200, property_type: 'Flat', city: 'Marbella', region: 'Málaga' })
     insert('both', { for_sale: 1, for_rent: 1, price_sale: 100000, price_rent_monthly: 900 })
     insert('unpriced', { property_type: 'Plot' })
     insert('zero', { price_sale: 0 })
@@ -117,6 +117,8 @@ describe('search parity', () => {
   })
   const cases = [ {}, { sale_or_rental: 'rental' as const }, { featured: 'true' as const },
     { property_type: 'country house' }, { property_type: 'types.ático_dúplex' }, { property_type: "'; DROP TABLE ec_properties; --" },
+    { city: 'marbella' }, { city: '  MARBELLA  ' }, { city: 'Unknown Town' }, { city: "'; DROP TABLE ec_properties; --" },
+    { region: 'málaga' }, { region: 'Málaga', city: 'Ronda' }, { region: 'Andalucía', city: 'Marbella' },
     { bedrooms_from: '3', bathrooms_from: '2' }, { bedrooms_from: '0' },
     { for_sale_price_from: '200000', for_sale_price_till: '450000' },
     { for_sale_price_from: 'garbage', for_sale_price_till: '-1' },
