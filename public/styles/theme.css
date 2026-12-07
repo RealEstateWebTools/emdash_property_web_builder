@@ -116,8 +116,8 @@
   --header-padding-y: 1rem;
   --header-logo-size: clamp(2rem, 3vw, 2.6rem);
 
-  --nav-gap: var(--spacing-8);
-  --nav-actions-gap: var(--spacing-8);
+  --nav-gap: clamp(0.95rem, 1.35vw, 1.45rem);
+  --nav-actions-gap: clamp(1rem, 1.6vw, 1.65rem);
 
   --color-bg-subtle: var(--color-bg-soft);
   --color-text-secondary: var(--color-text-soft);

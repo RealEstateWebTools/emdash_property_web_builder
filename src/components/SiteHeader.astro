@@ -177,7 +177,7 @@ const combinedNavItems = [
 
   .site-header__topbar-inner,
   .site-header__inner {
-    width: min(100%, 76rem);
+    width: min(100%, 82rem);
     margin: 0 auto;
     padding-left: var(--spacing-page);
     padding-right: var(--spacing-page);
@@ -210,7 +210,7 @@ const combinedNavItems = [
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 2rem;
+    gap: 1.5rem;
   }
 
   .site-header__logo {
@@ -228,6 +228,7 @@ const combinedNavItems = [
     font-family: var(--font-serif);
     letter-spacing: -0.04em;
     line-height: 0.95;
+    white-space: nowrap;
   }
 
   .logo-image {
@@ -256,8 +257,9 @@ const combinedNavItems = [
     color: var(--color-nav-link);
     font-size: var(--text-xs);
     font-weight: 700;
-    letter-spacing: 0.16em;
+    letter-spacing: 0.14em;
     text-transform: uppercase;
+    white-space: nowrap;
     transition: color var(--transition-base);
     position: relative;
   }
@@ -316,11 +318,13 @@ const combinedNavItems = [
     color: var(--color-on-accent);
     background: var(--color-accent);
     border-radius: 999px;
-    padding: 0.8rem 1.2rem;
+    padding: 0.75rem 1.25rem;
     font-size: var(--text-xs);
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.12em;
+    white-space: nowrap;
+    flex-shrink: 0;
     transition: background var(--transition-base), transform var(--transition-base);
   }
 

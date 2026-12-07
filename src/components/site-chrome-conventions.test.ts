@@ -49,6 +49,16 @@ describe("SiteHeader.astro conventions", () => {
   test("mobile menu button has aria-controls attribute", () => {
     expect(header).toMatch(/aria-controls=/);
   });
+
+  test("brand title, nav links, and header CTA prevent wrapping onto multiple lines", () => {
+    const styleMatch = header.match(/<style>([\s\S]*?)<\/style>/);
+    const styles = styleMatch ? styleMatch[1] : "";
+    for (const selector of [".site-header__title", ".site-header__nav a", ".site-header__cta"]) {
+      const escaped = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const block = styles.match(new RegExp(`${escaped}\\s*\\{([^}]*)\\}`));
+      expect(block?.[1] ?? "", `${selector} should declare white-space: nowrap`).toMatch(/white-space:\s*nowrap/);
+    }
+  });
 });
 
 describe("SiteFooter.astro conventions", () => {
