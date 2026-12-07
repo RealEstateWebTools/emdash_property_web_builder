@@ -307,7 +307,7 @@ const organizationJsonLd = {
   .hero-search-form {
     display: grid;
     grid-template-columns: 13rem minmax(0, 1fr) auto;
-    background: rgba(252, 248, 243, 0.96);
+    background: var(--color-surface-strong);
     border-radius: var(--radius-md);
     overflow: hidden;
     box-shadow: var(--shadow-lg);
@@ -318,7 +318,7 @@ const organizationJsonLd = {
     flex-direction: column;
     gap: 0.35rem;
     padding: 1rem 1.15rem;
-    border-right: 1px solid rgba(22, 53, 76, 0.12);
+    border-right: 1px solid var(--color-border);
   }
 
   .hero-search-form__field--location {
@@ -363,6 +363,12 @@ const organizationJsonLd = {
     padding-right: 1.4rem;
   }
 
+  @media (prefers-color-scheme: dark) {
+    select.hero-search-form__input {
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8edf4' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    }
+  }
+
   .hero-search-form__submit {
     background: var(--color-accent);
     color: var(--color-on-accent);
@@ -403,15 +409,15 @@ const organizationJsonLd = {
   }
 
   .hero__cta-btn--primary {
-    background: var(--color-surface-strong);
-    color: var(--color-primary);
-    border: 1px solid var(--color-surface-strong);
+    background: var(--color-on-dark);
+    color: var(--color-primary-dark);
+    border: 1px solid var(--color-on-dark);
     box-shadow: var(--shadow-md);
   }
 
   .hero__cta-btn--primary:hover {
     transform: translateY(-2px);
-    background: var(--color-surface);
+    opacity: 0.92;
   }
 
   .hero__cta-btn--ghost {

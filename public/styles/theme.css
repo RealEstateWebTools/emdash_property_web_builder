@@ -137,6 +137,8 @@
     --color-surface-strong: #172d40;
     --color-border: rgba(246, 242, 235, 0.12);
     --color-nav-link: #f6f2eb;
+    --header-bg: rgba(11, 24, 35, 0.92);
+    --header-border: 1px solid rgba(246, 242, 235, 0.12);
   }
 }
 

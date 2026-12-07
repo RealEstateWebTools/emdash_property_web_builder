@@ -50,11 +50,15 @@
 @media (prefers-color-scheme: dark) {
   :root {
     --color-text:      #e8edf4;
-    --color-text-muted:#788898;
+    --color-text-muted:#9aa9b8;
     --color-bg:        #111620;
     --color-bg-soft:   #1a2030;
+    --color-surface:   #161d2b;
+    --color-surface-strong: #1d2638;
     --color-border:    #2a3448;
     --color-accent:    #5aaad4;
+    --header-bg:       rgba(17, 22, 32, 0.94);
+    --header-border:   1px solid #2a3448;
   }
 }
 

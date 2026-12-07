@@ -56,4 +56,33 @@ describe("theme.css token conventions", () => {
       expect(css).toMatch(/--space-section-lg\s*:/);
     });
   });
+
+  describe("dark mode contrast conventions", () => {
+    const nordicCss = readFileSync("public/styles/palettes/nordic.css", "utf-8");
+    const indexPage = readFileSync("src/components/pages/IndexPage.astro", "utf-8");
+    const siteHeader = readFileSync("src/components/SiteHeader.astro", "utf-8");
+
+    test("dark mode in theme.css and nordic.css overrides --header-bg", () => {
+      const darkBlock = css.match(/@media\s*\(prefers-color-scheme:\s*dark\)\s*\{([\s\S]*?)\n\}/);
+      expect(darkBlock?.[1] ?? "").toMatch(/--header-bg\s*:/);
+
+      const nordicDark = nordicCss.match(/@media\s*\(prefers-color-scheme:\s*dark\)\s*\{([\s\S]*?)\n\}/);
+      expect(nordicDark?.[1] ?? "").toMatch(/--header-bg\s*:/);
+    });
+
+    test("hero search form uses surface token instead of hardcoded light rgba background", () => {
+      const formBlock = indexPage.match(/\.hero-search-form\s*\{([^}]*)\}/);
+      expect(formBlock?.[1] ?? "").toMatch(/background:\s*var\(--color-surface-strong\)/);
+    });
+
+    test("hero primary CTA and active locale pill use high-contrast on-dark tokens", () => {
+      const ctaBlock = indexPage.match(/\.hero__cta-btn--primary\s*\{([^}]*)\}/);
+      expect(ctaBlock?.[1] ?? "").toMatch(/background:\s*var\(--color-on-dark\)/);
+      expect(ctaBlock?.[1] ?? "").toMatch(/color:\s*var\(--color-primary-dark\)/);
+
+      const localeBlock = siteHeader.match(/\.site-header__locale--active\s*\{([^}]*)\}/);
+      expect(localeBlock?.[1] ?? "").toMatch(/background:\s*var\(--color-on-primary\)/);
+      expect(localeBlock?.[1] ?? "").toMatch(/color:\s*var\(--color-primary-dark\)/);
+    });
+  });
 });
