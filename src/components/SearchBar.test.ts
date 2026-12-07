@@ -36,4 +36,8 @@ describe('SearchBar selected-state conventions', () => {
   it('shows active hero location filter in summary items when location filters are supported', () => {
     expect(source).toContain('supportsLocationFilters && currentParams.location')
   })
+
+  it('renders search filters open by default so desktop users always see controls', () => {
+    expect(source).toMatch(/<details[\s\S]*class="search-bar__filters"[\s\S]*\bopen\b/)
+  })
 })

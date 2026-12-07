@@ -29,6 +29,60 @@ test.describe('Native listings (no PWB)', () => {
     await expect(page.locator('a[href="/properties/old-town-flat"]')).toHaveCount(0)
   })
 
+  test('homepage hero search filters by mode and location (city or region)', async ({ page }) => {
+    await page.goto('/')
+    await page.selectOption('#hero-mode', 'sale')
+    await page.fill('#hero-location', 'Marbella')
+    await page.click('.hero-search-form__submit')
+
+    await expect(page).toHaveURL(/\/properties\?mode=sale&location=Marbella/)
+    await expect(page.locator('a[href="/properties/harbour-view-villa"]').first()).toBeVisible()
+    await expect(page.locator('a[href="/properties/old-town-flat"]')).toHaveCount(0)
+    await expect(page.locator('.search-bar__summary')).toContainText('Location: Marbella')
+
+    await page.goto('/')
+    await page.selectOption('#hero-mode', 'sale')
+    await page.fill('#hero-location', 'Malaga')
+    await page.click('.hero-search-form__submit')
+
+    await expect(page.locator('a[href="/properties/harbour-view-villa"]').first()).toBeVisible()
+    await expect(page.locator('a[href="/properties/old-town-flat"]').first()).toBeVisible()
+
+    await page.goto('/')
+    await page.selectOption('#hero-mode', 'rental')
+    await page.fill('#hero-location', 'Estepona')
+    await page.click('.hero-search-form__submit')
+
+    await expect(page).toHaveURL(/\/properties\?mode=rental&location=Estepona/)
+    await expect(page.locator('a[href="/properties/garden-apartment-to-let"]').first()).toBeVisible()
+    await expect(page.locator('a[href="/properties/harbour-view-villa"]')).toHaveCount(0)
+  })
+
+  test('region and city dropdowns filter native listings and preserve selection', async ({ page }) => {
+    await page.goto('/properties')
+    await expect(page.locator('select[name="region"]')).toBeVisible()
+    await expect(page.locator('select[name="city"]')).toBeVisible()
+
+    await page.selectOption('select[name="city"]', 'Marbella')
+    await page.click('.search-bar__submit')
+
+    await expect(page).toHaveURL(/city=Marbella/)
+    await expect(page.locator('select[name="city"]')).toHaveValue('Marbella')
+    await expect(page.locator('.search-bar__summary')).toContainText('Town / City: Marbella')
+    await expect(page.locator('a[href="/properties/harbour-view-villa"]').first()).toBeVisible()
+    await expect(page.locator('a[href="/properties/old-town-flat"]')).toHaveCount(0)
+
+    await page.goto('/properties')
+    await page.selectOption('select[name="region"]', 'Malaga')
+    await page.click('.search-bar__submit')
+
+    await expect(page).toHaveURL(/region=Malaga/)
+    await expect(page.locator('select[name="region"]')).toHaveValue('Malaga')
+    await expect(page.locator('.search-bar__summary')).toContainText('Region: Malaga')
+    await expect(page.locator('a[href="/properties/harbour-view-villa"]').first()).toBeVisible()
+    await expect(page.locator('a[href="/properties/old-town-flat"]').first()).toBeVisible()
+  })
+
   test('a listing page renders title, price and description', async ({ page }) => {
     const response = await page.goto('/properties/harbour-view-villa')
     expect(response?.status()).toBe(200)

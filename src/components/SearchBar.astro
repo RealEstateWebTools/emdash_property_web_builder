@@ -74,7 +74,12 @@ const summaryItems = [
     <input type="hidden" name="mode" value={mode} />
 
     {(config || facets) && (
-      <details class="search-bar__filters" open={summaryItems.length > 0} data-search-filters>
+      <details
+        class="search-bar__filters"
+        open
+        data-search-filters
+        data-has-active={summaryItems.length > 0 ? 'true' : 'false'}
+      >
         <summary class="search-bar__filters-summary">
           <span>{translateLabel(currentLocale, 'Search filters')}</span>
           {summaryItems.length > 0 && (
@@ -204,6 +209,13 @@ const summaryItems = [
   </form>
 </section>
 
+<script>
+  const filters = document.querySelector<HTMLDetailsElement>('[data-search-filters]')
+  if (filters && filters.dataset.hasActive !== 'true' && window.matchMedia('(max-width: 768px)').matches) {
+    filters.open = false
+  }
+</script>
+
 <style>
   .search-bar {
     background:
@@ -323,7 +335,7 @@ const summaryItems = [
 
   .search-bar__grid {
     display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
     gap: 1rem;
     align-items: end;
   }
