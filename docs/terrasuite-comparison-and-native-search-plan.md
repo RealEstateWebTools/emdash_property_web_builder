@@ -164,8 +164,9 @@ pnpm run build
 
 Steps 1–3 defined the focused implementation change. See the
 [implementation notes](native-listing-search.md) for the completed local work.
-Remote preview D1 measurements are now recorded there. Production cache
-invalidation and the native-mode release prerequisites remain outstanding.
+Remote preview D1 measurements and Astro 7 / Cloudflare Workers route-cache
+configuration are now recorded there; live edge purge verification on a deployed
+Worker and the remaining native-mode release prerequisites remain outstanding.
 
 ### 4. Add richer filters after correctness
 

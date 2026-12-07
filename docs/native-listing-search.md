@@ -165,11 +165,18 @@ and large all-match marker payloads remain unmeasured.
   currently uses PWB. Native mode requires a deliberate properties-schema and
   content rollout before switching backends; no production data was changed in
   this verification.
-- The current Astro configuration has no route-cache provider. Search and detail
-  responses exposed no cache-control or cache-tag headers. The sitemap exposed
-  its existing `public, max-age=3600` header but no cache tags. Publish/edit/delete
-  route-cache invalidation therefore remains unverified; forwarding hints alone
-  does not establish a working cache-purge path.
+- Route caching is now configured in `astro.config.ts` using
+  `cacheCloudflare()` from `@astrojs/cloudflare/cache` in production (and
+  `memoryCache()` in dev) with explicit `routeRules` in
+  `src/lib/route-cache.ts`, `src/middleware.ts` opting 4xx/5xx responses out of
+  the shared cache, and `"cache": { "enabled": true }` in `wrangler.jsonc` and
+  `wrangler.prod.jsonc.example`. EmDash 1.7.0's content write/publish/delete
+  endpoints call `cache.invalidate({ tags })`, which dispatches to
+  `cloudflare:workers` `cache.purge({ tags })`. Local unit tests and the
+  production Worker build verify header generation (`Cloudflare-CDN-Cache-Control`
+  and `Cache-Tag`), error/auth opt-out, and bundle wiring; end-to-end live edge
+  purge on a deployed Cloudflare Worker still needs a remote smoke check after
+  the next deploy.
 - Resolve the localized HTTP 302 responses before native-mode release.
 - A shell `PWB_API_URL` override alone did not produce a native Worker build:
   the Cloudflare adapter reloads Wrangler/local environment values during setup.

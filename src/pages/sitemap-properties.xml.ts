@@ -55,6 +55,7 @@ export const GET: APIRoute = async ({ url, cache }) => {
 		// If the listing source is unavailable, return an empty sitemap rather
 		// than a 500 — but don't let caches keep that empty answer for an hour.
 		failed = true;
+		cache?.set(false);
 		console.error("[sitemap-properties] listing source unavailable:", err);
 	}
 

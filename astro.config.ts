@@ -1,10 +1,11 @@
 import cloudflare from "@astrojs/cloudflare";
+import { cacheCloudflare } from "@astrojs/cloudflare/cache";
 import react from "@astrojs/react";
 import { fileURLToPath } from "node:url";
 import { d1, r2 } from "@emdash-cms/cloudflare";
 import { formsPlugin } from "@emdash-cms/plugin-forms";
 import webhookNotifierPlugin from "@emdash-cms/plugin-webhook-notifier";
-import { defineConfig, sessionDrivers } from "astro/config";
+import { defineConfig, memoryCache, sessionDrivers } from "astro/config";
 import emdash, { local } from "emdash/astro";
 import { sqlite } from "emdash/db";
 import { pwbPropertyEmbedsPlugin } from "pwb-property-embeds";
@@ -12,6 +13,7 @@ import { pwbPagePartsPlugin } from "pwb-page-parts";
 import { pwbPropertiesPlugin } from "pwb-properties";
 import { pwbValuationPlugin } from "pwb-valuation";
 import { pwbValuationIntegration } from "pwb-valuation/integration";
+import { CONTENT_ROUTE_RULES } from "./src/lib/route-cache.ts";
 import { pwbThemePlugin } from "./src/plugins/pwb-theme.js";
 import { leadReportsPlugin } from "./src/plugins/lead-reports.js";
 import { propertyListingsPlugin } from "./src/plugins/property-listings.js";
@@ -47,6 +49,14 @@ export default defineConfig({
 	// Cloudflare adapter is production-only. In dev, Astro runs as plain Node.
 	// The adapter provides session storage in production; for dev we supply our own.
 	adapter: isDev ? undefined : cloudflare(),
+	// Route caching: Cloudflare Workers cache provider in production emits
+	// Cloudflare-CDN-Cache-Control + Cache-Tag headers and purges tags on EmDash
+	// content edits via `cloudflare:workers` cache.purge(). In dev, Astro runs a
+	// no-op cache wrapper around memoryCache().
+	cache: {
+		provider: isDev ? memoryCache() : cacheCloudflare(),
+	},
+	routeRules: CONTENT_ROUTE_RULES,
 	// fs-lite keeps sessions on disk between restarts. The Cloudflare adapter
 	// provides its own session storage in production so this block is dev-only.
 	// In-memory sessions for dev (lost on server restart, but no external deps needed).

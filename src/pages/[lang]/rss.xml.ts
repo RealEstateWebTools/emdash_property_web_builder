@@ -5,7 +5,7 @@ import { buildRssXml } from '../../lib/rss'
 import { localePath, validateLocale } from '../../lib/locale'
 import { readSiteProfileSettingsFromDb } from '../../lib/site-profile'
 
-export const GET: APIRoute = async ({ locals, params, site, url }) => {
+export const GET: APIRoute = async ({ locals, params, site, url, cache }) => {
   const locale = validateLocale(params.lang)
   if (!locale) {
     return new Response('Not Found', { status: 404 })
@@ -13,11 +13,12 @@ export const GET: APIRoute = async ({ locals, params, site, url }) => {
 
   const siteUrl = site?.toString() || url.origin
   const siteProfile = await readSiteProfileSettingsFromDb(locals.emdash?.db)
-  const { entries: posts } = await getEmDashCollection('posts', {
+  const { entries: posts, cacheHint } = await getEmDashCollection('posts', {
     locale,
     orderBy: { published_at: 'desc' },
     limit: 20,
   })
+  if (cacheHint) cache?.set(cacheHint)
 
   const rss = buildRssXml({
     locale,

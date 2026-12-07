@@ -36,6 +36,7 @@ try {
     source.getSearchFacets(mode),
   ])
 } catch (err) {
+  Astro.cache?.set(false)
   logPwbUnexpectedError(`property search locale=${locale}`, err)
 }
 

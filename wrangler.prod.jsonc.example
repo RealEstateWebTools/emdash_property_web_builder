@@ -50,4 +50,10 @@
 	"observability": {
 		"enabled": true,
 	},
+	// Enables Cloudflare Workers route caching for @astrojs/cloudflare/cache.
+	// Required explicitly here because wrangler.prod.jsonc uses no_bundle: true
+	// and does not inherit dist/server/wrangler.json.
+	"cache": {
+		"enabled": true,
+	},
 }

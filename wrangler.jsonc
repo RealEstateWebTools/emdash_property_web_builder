@@ -44,4 +44,9 @@
 	"observability": {
 		"enabled": true,
 	},
+	// Enables Cloudflare Workers route caching for @astrojs/cloudflare/cache
+	// (Cloudflare-CDN-Cache-Control + Cache-Tag + cache.purge()).
+	"cache": {
+		"enabled": true,
+	},
 }
