@@ -47,6 +47,7 @@ export function searchListings(properties: Property[], params: SearchParams): Se
   const propertyType = propertyTypeKey(params.property_type)
   const city = locationKey(params.city)
   const region = locationKey(params.region)
+  const location = locationKey(params.location)
 
   const matches = properties.filter((p) => {
     if (mode === 'rental' ? !p.for_rent : !p.for_sale) return false
@@ -54,6 +55,7 @@ export function searchListings(properties: Property[], params: SearchParams): Se
     if (propertyType && p.prop_type_key !== propertyType) return false
     if (city && locationKey(p.city) !== city) return false
     if (region && locationKey(p.region) !== region) return false
+    if (location && locationKey(p.city) !== location && locationKey(p.region) !== location) return false
     if (bedrooms != null && (p.count_bedrooms ?? 0) < bedrooms) return false
     if (bathrooms != null && (p.count_bathrooms ?? 0) < bathrooms) return false
     const price = priceFor(p, mode)

@@ -86,8 +86,7 @@ const organizationJsonLd = {
           <form action={localePath(locale, '/properties')} method="get" class="hero-search-form">
             <div class="hero-search-form__field">
               <label class="hero-search-form__label" for="hero-mode">{translateLabel(locale, 'Looking to')}</label>
-              <select id="hero-mode" name="sale_or_rental" class="hero-search-form__input">
-                <option value="">{translateLabel(locale, 'All Types')}</option>
+              <select id="hero-mode" name="mode" class="hero-search-form__input">
                 <option value="sale">{translateLabel(locale, 'Buy')}</option>
                 <option value="rental">{translateLabel(locale, 'Rent')}</option>
               </select>

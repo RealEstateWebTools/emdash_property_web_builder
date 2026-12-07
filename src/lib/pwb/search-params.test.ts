@@ -196,4 +196,20 @@ describe('buildSearchParams edge cases', () => {
     expect(roundTripped.city).toBe('Falmouth')
     expect(roundTripped.bedrooms_from).toBe('3')
   })
+
+  it('maps and round-trips hero location param and accepts legacy sale_or_rental fallback', () => {
+    const params = buildSearchParams(new URLSearchParams({ sale_or_rental: 'rental', location: '  Estepona  ' }))
+    expect(params.sale_or_rental).toBe('rental')
+    expect(params.location).toBe('Estepona')
+
+    const blank = buildSearchParams(new URLSearchParams({ location: '   ', mode: 'invalid' }))
+    expect(blank.location).toBeUndefined()
+    expect(blank.sale_or_rental).toBe('sale')
+
+    const url = buildSearchUrl({ sale_or_rental: 'rental', location: 'Estepona' })
+    expect(url).toBe('/properties?mode=rental&location=Estepona')
+    const roundTripped = buildSearchParams(new URLSearchParams(url.replace('/properties?', '')))
+    expect(roundTripped.sale_or_rental).toBe('rental')
+    expect(roundTripped.location).toBe('Estepona')
+  })
 })

@@ -62,4 +62,12 @@ describe("IndexPage.astro hero visual conventions", () => {
       expect(heroStyles).toMatch(/padding.*var\(--space-section-/);
     }
   });
+
+  test("hero search form submits mode (sale/rental) and location to /properties", () => {
+    expect(template).toContain('id="hero-mode" name="mode"');
+    expect(template).not.toContain('name="sale_or_rental"');
+    expect(template).toContain('value="sale"');
+    expect(template).toContain('value="rental"');
+    expect(template).toContain('name="location"');
+  });
 });

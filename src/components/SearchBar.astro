@@ -33,6 +33,7 @@ const cityOptions = supportsLocationFilters ? buildLocationOptions(facets?.local
 
 const summaryItems = [
   currentParams.property_type ? translateLabel(currentLocale, 'Property type') : null,
+  supportsLocationFilters && currentParams.location ? `${translateLabel(currentLocale, 'Location')}: ${currentParams.location}` : null,
   supportsLocationFilters && currentParams.region ? `${translateLabel(currentLocale, 'Region')}: ${currentParams.region}` : null,
   supportsLocationFilters && currentParams.city ? `${translateLabel(currentLocale, 'Town / City')}: ${currentParams.city}` : null,
   currentParams.bedrooms_from ? `${currentParams.bedrooms_from}+ ${translateLabel(currentLocale, 'bed')}` : null,

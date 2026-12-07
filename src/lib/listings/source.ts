@@ -55,8 +55,8 @@ export function getListingSource(locale: string, onCacheHint?: OnListingCacheHin
     const client = createPwbClient(locale)
     return {
       kind: 'pwb',
-      // PWB's public list endpoint does not support city/region filters.
-      searchProperties: ({ city: _city, region: _region, ...pwbParams }) => client.searchProperties(pwbParams),
+      // PWB's public list endpoint does not support city/region/location filters.
+      searchProperties: ({ city: _city, region: _region, location: _location, ...pwbParams }) => client.searchProperties(pwbParams),
       getProperty: (slug) => client.getProperty(slug),
       getSearchFacets: (mode) => client.getSearchFacets(mode),
       getSearchConfig: () => client.getSearchConfig(),

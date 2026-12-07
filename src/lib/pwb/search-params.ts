@@ -10,7 +10,8 @@ function cleanParam(value: string | null): string | undefined {
  * to the shape the listing source expects.
  */
 export function buildSearchParams(qs: URLSearchParams): SearchParams {
-  const mode = (qs.get('mode') ?? 'sale') as 'sale' | 'rental'
+  const rawMode = cleanParam(qs.get('mode')) ?? cleanParam(qs.get('sale_or_rental'))
+  const mode: 'sale' | 'rental' = rawMode === 'rental' ? 'rental' : 'sale'
   const isRent = mode === 'rental'
 
   return {
@@ -20,6 +21,7 @@ export function buildSearchParams(qs: URLSearchParams): SearchParams {
     property_type: cleanParam(qs.get('type')),
     city: cleanParam(qs.get('city')),
     region: cleanParam(qs.get('region')),
+    location: cleanParam(qs.get('location')),
     for_sale_price_from: isRent ? undefined : cleanParam(qs.get('price_from')),
     for_sale_price_till: isRent ? undefined : cleanParam(qs.get('price_to')),
     for_rent_price_from: isRent ? cleanParam(qs.get('price_from')) : undefined,
@@ -41,6 +43,7 @@ export function buildSearchUrl(params: Partial<SearchParams>): string {
   if (params.property_type) qs.set('type', params.property_type)
   if (params.region?.trim()) qs.set('region', params.region.trim())
   if (params.city?.trim()) qs.set('city', params.city.trim())
+  if (params.location?.trim()) qs.set('location', params.location.trim())
   const priceFrom = params.for_sale_price_from ?? params.for_rent_price_from
   if (priceFrom) qs.set('price_from', priceFrom)
   const priceTo = params.for_sale_price_till ?? params.for_rent_price_till

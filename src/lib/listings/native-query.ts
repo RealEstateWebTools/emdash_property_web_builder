@@ -115,6 +115,16 @@ export function createNativeListingSource(
         parts.push(variants.length ? sql`${sql.ref(column)} IN (${sql.join(variants)})` : sql`0 = 1`)
       }
     }
+    const location = locationKey(params.location)
+    if (location) {
+      const [cityEntries, regionEntries] = await Promise.all([locations('city'), locations('region')])
+      const cityVariants = cityEntries.filter((entry) => entry.key === location).map((entry) => entry.raw)
+      const regionVariants = regionEntries.filter((entry) => entry.key === location).map((entry) => entry.raw)
+      const clauses: RawBuilder<unknown>[] = []
+      if (cityVariants.length) clauses.push(sql`city IN (${sql.join(cityVariants)})`)
+      if (regionVariants.length) clauses.push(sql`region IN (${sql.join(regionVariants)})`)
+      parts.push(clauses.length ? sql.join(clauses, sql` OR `) : sql`0 = 1`)
+    }
     for (const [column, value] of [['bedrooms', params.bedrooms_from], ['bathrooms', params.bathrooms_from]] as const) {
       const minimum = numeric(value)
       if (minimum != null) parts.push(sql`coalesce(${sql.ref(column)}, 0) >= ${minimum}`)

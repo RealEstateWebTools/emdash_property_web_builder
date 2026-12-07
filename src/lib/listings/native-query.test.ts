@@ -119,6 +119,8 @@ describe('search parity', () => {
     { property_type: 'country house' }, { property_type: 'types.ático_dúplex' }, { property_type: "'; DROP TABLE ec_properties; --" },
     { city: 'marbella' }, { city: '  MARBELLA  ' }, { city: 'Unknown Town' }, { city: "'; DROP TABLE ec_properties; --" },
     { region: 'málaga' }, { region: 'Málaga', city: 'Ronda' }, { region: 'Andalucía', city: 'Marbella' },
+    { location: 'marbella' }, { location: '  málaga ' }, { location: 'andalucía' },
+    { location: 'Unknown Place' }, { location: "'; DROP TABLE ec_properties; --" },
     { bedrooms_from: '3', bathrooms_from: '2' }, { bedrooms_from: '0' },
     { for_sale_price_from: '200000', for_sale_price_till: '450000' },
     { for_sale_price_from: 'garbage', for_sale_price_till: '-1' },
@@ -135,6 +137,13 @@ describe('search parity', () => {
     expect(await source().getSearchFacets()).toEqual(buildFacets(all, 'sale'))
     expect(await source().getSearchFacets('rental')).toEqual(buildFacets(all, 'rental'))
     expect(await source().getSearchConfig()).toEqual(buildSearchConfig(all))
+  })
+
+  it('matches city or region via the hero location filter', async () => {
+    expect((await source().searchProperties({ location: 'marbella' })).data.map((p) => p.slug).sort()).toEqual(['flat', 'villa'])
+    expect((await source().searchProperties({ location: 'andalucía' })).data.map((p) => p.slug)).toEqual(['country-b'])
+    expect((await source().searchProperties({ location: '  málaga ' })).data.map((p) => p.slug).sort()).toEqual(['country-a', 'flat', 'villa'])
+    expect((await source().searchProperties({ location: 'Unknown Place' })).data).toEqual([])
   })
 })
 

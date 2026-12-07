@@ -26,7 +26,7 @@ let facets: SearchFacets | null = null
 let sourceKind: 'native' | 'pwb' = 'native'
 
 const searchParams = buildSearchParams(Astro.url.searchParams)
-const mode = (Astro.url.searchParams.get('mode') ?? 'sale') as 'sale' | 'rental'
+const mode = searchParams.sale_or_rental ?? 'sale'
 
 site = await loadSiteDetails(locale, `property search locale=${locale}`)
 try {

@@ -32,4 +32,8 @@ describe('SearchBar selected-state conventions', () => {
     expect(source).toContain('currentParams.region?.toLocaleLowerCase() === opt.value.toLocaleLowerCase()')
     expect(source).toContain('currentParams.city?.toLocaleLowerCase() === opt.value.toLocaleLowerCase()')
   })
+
+  it('shows active hero location filter in summary items when location filters are supported', () => {
+    expect(source).toContain('supportsLocationFilters && currentParams.location')
+  })
 })

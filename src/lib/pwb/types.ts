@@ -89,6 +89,7 @@ export interface SearchParams {
   property_type?: string
   city?: string
   region?: string
+  location?: string
   page?: number
   per_page?: number
   sort_by?: string

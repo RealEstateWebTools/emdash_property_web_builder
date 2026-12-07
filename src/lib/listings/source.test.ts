@@ -18,11 +18,17 @@ describe('getListingSource', () => {
   it('serves PWB listings through the source interface and omits native-only location filters', async () => {
     vi.stubEnv('PWB_API_URL', 'http://localhost:3001') // msw fixture server
     const fetchSpy = vi.spyOn(globalThis, 'fetch')
-    const results = await getListingSource('en').searchProperties({ per_page: 3, city: 'Marbella', region: 'Málaga' })
+    const results = await getListingSource('en').searchProperties({
+      per_page: 3,
+      city: 'Marbella',
+      region: 'Málaga',
+      location: 'Marbella',
+    })
     expect(results.data[0].slug).toBe('beautiful-villa-marbella')
     const requestedUrl = String(fetchSpy.mock.calls.at(-1)?.[0] ?? '')
     expect(requestedUrl).not.toContain('city=')
     expect(requestedUrl).not.toContain('region=')
+    expect(requestedUrl).not.toContain('location=')
     fetchSpy.mockRestore()
   })
 })
