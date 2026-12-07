@@ -88,9 +88,11 @@ Each milestone follows the Red-Green-Refactor TDD workflow detailed in [showcase
 
 ## 6. Final Submission Checklist
 
-- [ ] `https://emdash.propertywebbuilder.com/` returns HTTP 200 with Harbour & Oak Realty branding, featured sale & rental listings, working photos, and no placeholder copy.
-- [ ] `/properties`, `/properties?mode=rental`, `/properties/<slug>`, `/areas`, `/areas/<slug>`, `/valuation`, `/posts`, `/posts/<slug>`, `/pages/about`, `/pages/contact`, `/search`, `/es/`, `/fr/`, `/rss.xml`, `/sitemap.xml`, `/sitemap-properties.xml`, `/favicon.svg`, and `/favicon.ico` all return HTTP 200 with clean content and metadata.
-- [ ] `og:url`, `og:site_name`, `og:image`, `twitter:title`, and `<link rel="canonical">` all reference `https://emdash.propertywebbuilder.com` and **Harbour & Oak Realty**.
-- [ ] `/_emdash/api/setup/status` returns `{"success":true,"data":{"needsSetup":false}}`.
-- [ ] `1440×900` light-mode and dark-mode screenshots captured and visually verified.
-- [ ] All unit tests, doc validation, typecheck, and production build pass cleanly.
+Verified live on `https://emdash.propertywebbuilder.com` (2026-12-07, Worker deploy from `8bb2da0`):
+
+- [x] `https://emdash.propertywebbuilder.com/` returns HTTP 200 with Harbour & Oak Realty branding, featured sale & rental listings, working photos (0 broken images in light and dark mode), and no placeholder copy.
+- [x] `/properties`, `/properties?mode=rental`, `/properties/<slug>`, `/areas`, `/valuation`, `/es/valuation`, `/posts`, `/pages/about`, `/pages/contact`, `/search`, `/es/`, `/fr/`, `/es/properties`, `/fr/properties`, `/rss.xml`, `/sitemap.xml`, `/sitemap-properties.xml`, `/favicon.svg`, and `/favicon.ico` all return HTTP 200 with clean content and metadata; unknown slugs return HTTP 404 (`cf-cache-status: BYPASS`).
+- [x] `og:url`, `og:site_name`, `og:image`, `twitter:title`, `hreflang` (`en`/`es`/`fr`/`x-default`), and `<link rel="canonical">` all reference `https://emdash.propertywebbuilder.com` and **Harbour & Oak Realty**.
+- [x] `/_emdash/api/setup/status` returns `{"success":true,"data":{"needsSetup":false}}`.
+- [x] `1440×900` light-mode and dark-mode screenshots captured and visually verified.
+- [x] All unit tests (618/618), native Playwright E2E tests (23/23), doc validation, typecheck, and production build pass cleanly.

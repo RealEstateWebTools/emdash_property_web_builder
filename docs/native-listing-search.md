@@ -168,23 +168,31 @@ and large all-match marker payloads remain unmeasured.
 
 ### Release prerequisites and setup findings
 
-- The existing production D1 database has **no `ec_properties` table**. Production
-  currently uses PWB. Native mode requires a deliberate properties-schema and
-  content rollout before switching backends; no production data was changed in
-  this verification.
-- Route caching is now configured in `astro.config.ts` using
-  `cacheCloudflare()` from `@astrojs/cloudflare/cache` in production (and
-  `memoryCache()` in dev) with explicit `routeRules` in
-  `src/lib/route-cache.ts`, `src/middleware.ts` opting 4xx/5xx responses out of
-  the shared cache, and `"cache": { "enabled": true }` in `wrangler.jsonc` and
+- Production (`emdash.propertywebbuilder.com`) now runs in native EmDash mode
+  (`PWB_API_URL=""`) with `ec_properties` populated in D1 and media in R2.
+- Route caching is configured in `astro.config.ts` using `cacheCloudflare()`
+  from `@astrojs/cloudflare/cache` in production (and `memoryCache()` in dev)
+  with explicit `routeRules` in `src/lib/route-cache.ts`, `src/middleware.ts`
+  opting 4xx/5xx responses out of the shared cache, and
+  `"cache": { "enabled": true }` in `wrangler.jsonc` and
   `wrangler.prod.jsonc.example`. EmDash 1.7.0's content write/publish/delete
   endpoints call `cache.invalidate({ tags })`, which dispatches to
-  `cloudflare:workers` `cache.purge({ tags })`. Local unit tests and the
-  production Worker build verify header generation (`Cloudflare-CDN-Cache-Control`
-  and `Cache-Tag`), error/auth opt-out, and bundle wiring; end-to-end live edge
-  purge on a deployed Cloudflare Worker still needs a remote smoke check after
-  the next deploy.
-- Resolve the localized HTTP 302 responses before native-mode release.
+  `cloudflare:workers` `cache.purge({ tags })`. Live checks on
+  `https://emdash.propertywebbuilder.com` (2026-12-07, commit `8bb2da0`)
+  confirmed edge `cf-cache-status: MISS` → `HIT` on `/properties`,
+  `/properties/apartment-old-bridge-township-re-s3-13`, and
+  `/sitemap-properties.xml`, and `cf-cache-status: BYPASS` on `/valuation`,
+  `/es/valuation`, `/_emdash/api/setup/status`, and missing-slug 404 responses.
+  An authenticated edit→purge check against a live listing remains a manual
+  admin-session verification.
+- Localized HTTP 302 responses are resolved: live checks on 2026-12-07 confirmed
+  HTTP 200 on `/es/`, `/fr/`, `/es/properties`, `/fr/properties`,
+  `/es/properties/apartment-old-bridge-township-re-s3-13`, and
+  `/fr/properties/apartment-old-bridge-township-re-s3-13`, and HTTP 404 on
+  missing slugs. Live queries also verified `region`, `city`, and hero
+  `mode`+`location` filtering (`/properties?city=East+Brunswick`,
+  `/properties?region=New+Jersey`,
+  `/properties?mode=rental&location=East+Brunswick`).
 - A shell `PWB_API_URL` override alone did not produce a native Worker build:
   the Cloudflare adapter reloads Wrangler/local environment values during setup.
   The successful preview used a separate Astro configuration pointing the
