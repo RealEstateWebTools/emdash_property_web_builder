@@ -68,4 +68,24 @@ describe('GET /sitemap-properties.xml', () => {
     expect(xml).toContain('<loc>https://agency.test/properties/good-date</loc><lastmod>2026-10-05</lastmod>')
     expect(res.headers.get('Cache-Control')).toBe('public, max-age=3600')
   })
+
+  it('walks past page 10 so inventories over 1,000 listings are included', async () => {
+    vi.stubEnv('PWB_API_URL', '')
+    const searchProperties = vi.fn(async ({ sale_or_rental, page = 1 }: SearchParams) => {
+      if (sale_or_rental === 'rental') return { data: [], meta: { total_pages: 1 } }
+      return {
+        data: [{ slug: `sale-page-${page}` }],
+        meta: { total_pages: 12 },
+      }
+    })
+    vi.mocked(getListingSource).mockReturnValue({ searchProperties } as never)
+
+    const res = await GET({ url: new URL('https://agency.test/sitemap-properties.xml') } as never)
+    const xml = await res.text()
+    const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])
+
+    expect(locs).toContain('https://agency.test/properties/sale-page-11')
+    expect(locs).toContain('https://agency.test/properties/sale-page-12')
+    expect(locs).toHaveLength(12)
+  })
 })

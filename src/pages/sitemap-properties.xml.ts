@@ -4,6 +4,9 @@ import { DEFAULT_LOCALE } from "../lib/locale";
 
 export const prerender = false;
 
+/** Sitemaps.org protocol ceiling for a single `<urlset>` file. */
+const MAX_SITEMAP_URLS = 50_000;
+
 /** `<lastmod>` for a listing, or '' when its date is missing or unparseable. */
 function lastmod(updatedAt: string | null | undefined): string {
 	if (!updatedAt) return "";
@@ -28,11 +31,12 @@ export const GET: APIRoute = async ({ url, cache }) => {
 	try {
 		const client = getListingSource(DEFAULT_LOCALE, (hint) => cache?.set(hint));
 		// Search defaults to sale listings, so walk both modes; a listing can be
-		// in both, hence the de-duplication. Cap at 10 pages (1000) per mode.
+		// in both, hence the de-duplication. Stop at the sitemap protocol ceiling.
 		const perPage = 100;
 		const seen = new Set<string>();
 
 		for (const mode of ["sale", "rental"] as const) {
+			if (urls.length >= MAX_SITEMAP_URLS) break;
 			let page = 1;
 			let totalPages = 1;
 			do {
@@ -40,6 +44,7 @@ export const GET: APIRoute = async ({ url, cache }) => {
 				totalPages = results.meta.total_pages;
 
 				for (const property of results.data) {
+					if (urls.length >= MAX_SITEMAP_URLS) break;
 					if (seen.has(property.slug)) continue;
 					seen.add(property.slug);
 					const loc = `${siteUrl}/properties/${encodeURIComponent(property.slug)}`;
@@ -49,7 +54,7 @@ export const GET: APIRoute = async ({ url, cache }) => {
 				}
 
 				page++;
-			} while (page <= totalPages && page <= 10);
+			} while (page <= totalPages && urls.length < MAX_SITEMAP_URLS);
 		}
 	} catch (err) {
 		// If the listing source is unavailable, return an empty sitemap rather

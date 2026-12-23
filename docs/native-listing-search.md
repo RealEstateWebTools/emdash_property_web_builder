@@ -57,8 +57,8 @@ objects during requests. Price sorting and grouped facets can still scan and sor
 eligible rows. Further index tuning should use production query plans and workload
 measurements.
 
-The property sitemap retains its separate ten-page limit per sale/rental mode.
-Removing the native search cap does not remove that sitemap limit.
+The property sitemap now walks all pages up to the sitemaps.org 50,000-URL
+protocol ceiling per `<urlset>` file instead of stopping at ten pages per mode.
 
 ## Verification
 
@@ -208,4 +208,5 @@ and large all-match marker payloads remain unmeasured.
   this ordering automatically in `full` mode (emitting `PRAGMA defer_foreign_keys = true;`,
   all `CREATE TABLE` statements, `INSERT`s, then non-FTS indexes and triggers),
   verified against both FK-enforced SQLite and local `wrangler d1 execute --local --file`.
-- The sitemap's separate 1,000-listing limit per sale/rental mode remains.
+- The property sitemap now walks past page 10 up to the sitemaps.org 50,000-URL
+  protocol ceiling.
